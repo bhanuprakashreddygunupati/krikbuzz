@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LiveMatch, type MatchSource } from './liveMatch';
-import { ball, commentary, CYCLE, innings, liveScore, match, settled } from './testMatch';
+import { ball, commentary, CYCLE, liveScore, match, settled } from './testMatch';
 import type { Ball, CommentaryLine, Match } from './types';
 
 /** The stored balls and commentary of one match, answering at once like a fast server. */

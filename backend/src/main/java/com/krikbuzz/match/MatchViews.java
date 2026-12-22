@@ -23,7 +23,7 @@ public final class MatchViews {
             String summary,
             long lastSeq) {
 
-        static Summary of(Match match) {
+        public static Summary of(Match match) {
             return new Summary(match.getId(), match.getTitle(), match.getFormat(), match.getVenue(),
                     match.getStatus(), match.getCycle(),
                     match.getTeams().stream().map(team -> TeamScore.of(match, team)).toList(),
