@@ -1,0 +1,71 @@
+# Words that are never allowed in match chat, in lower case, one per line.
+# Common endings (-s, -es, -ed, -er, -ing, -y), stretched letters, look-alike digits and
+# symbols, and letters hidden behind * are recognised without listing them here.
+
+# English
+fuck
+motherfuck
+fck
+fuk
+shit
+bullshit
+bitch
+bastard
+asshole
+arsehole
+dickhead
+cunt
+prick
+twat
+wanker
+slut
+whore
+idiot
+moron
+imbecile
+scumbag
+retard
+kys
+
+# Slurs
+nigger
+nigga
+faggot
+chink
+paki
+chinki
+chamar
+bhangi
+
+# Hindi
+chutiya
+chutiye
+madarchod
+maderchod
+behenchod
+bhenchod
+benchod
+gandu
+harami
+haramzada
+haramkhor
+bhosdike
+bhosadike
+randi
+lavda
+lawda
+kamina
+kamine
+kutte
+suar
+
+# Telugu
+lanja
+lanjakodaka
+lanjakoduku
+dengey
+dengu
+erripuka
+erripook
+modda
+sachipo

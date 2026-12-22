@@ -1,0 +1,131 @@
+import { type Dispatch, type SetStateAction, useState } from 'react';
+import { Composer } from '../../components/Composer';
+import { Panel } from '../../components/Panel';
+import { useAuth } from '../../context/AuthContext';
+import { useMatch } from '../../context/MatchContext';
+import { useStickToBottom } from '../../hooks/useStickToBottom';
+import { ApiError, api } from '../../services/api';
+import type { Answer } from '../../services/types';
+import { AtTheCrease } from '../scoreboard/AtTheCrease';
+import { RunsPerOver } from '../scoreboard/RunsPerOver';
+
+export interface Exchange {
+  id: number;
+  question: string;
+  answer: Answer | null;
+  error: string | null;
+}
+
+const SUGGESTIONS = [
+  'What is the score?',
+  'Who is the top scorer?',
+  'Who has the best bowling figures?',
+  'Which over was the most expensive?',
+  'How did the last wicket fall?',
+];
+
+interface Props {
+  /** Kept by the page, so the conversation is still there after a look at another tab. */
+  conversation: Exchange[];
+  onChange: Dispatch<SetStateAction<Exchange[]>>;
+}
+
+export function AskTab({ conversation, onChange }: Props) {
+  const { id } = useMatch();
+  const { requireSignIn } = useAuth();
+  const last = conversation.at(-1);
+  const list = useStickToBottom<HTMLDivElement>(`${last?.id}-${last?.answer !== null}-${last?.error}`);
+  const [asking, setAsking] = useState(false);
+
+  async function ask(question: string): Promise<boolean> {
+    if (asking || !(await requireSignIn('Create an account to ask about the match.'))) {
+      return false;
+    }
+    const exchange: Exchange = { id: Date.now(), question, answer: null, error: null };
+    const finish = (result: Partial<Exchange>) =>
+      onChange((current) => current.map((each) => (each.id === exchange.id ? { ...each, ...result } : each)));
+    setAsking(true);
+    onChange((current) => [...current, exchange]);
+    try {
+      finish({ answer: await api.ask(id, question) });
+    } catch (failure) {
+      finish({ error: (failure as ApiError).message });
+    }
+    setAsking(false);
+    return true;
+  }
+
+  return (
+    <div className="columns-main">
+      <Panel title="Ask about this match" className="panel-tall">
+        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+          {conversation.length === 0 && (
+            <p className="max-w-prose pt-1 text-soft">
+              Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
+              each over went for.
+            </p>
+          )}
+          <div aria-live="polite" className="grid gap-5">
+            {conversation.map((exchange) => (
+              <div key={exchange.id}>
+                <p className="ml-auto w-fit max-w-[85%] rounded-board bg-raised px-3 py-2 font-medium break-words">
+                  {exchange.question}
+                </p>
+                <Reply exchange={exchange} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div role="group" aria-label="Suggested questions" className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
+          {SUGGESTIONS.map((question) => (
+            <button
+              key={question}
+              type="button"
+              disabled={asking}
+              onClick={() => void ask(question)}
+              className="h-9 shrink-0 rounded-board border border-control px-3 font-medium transition-colors enabled:hover:border-ink disabled:text-soft"
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+        <Composer
+          label="Your question"
+          placeholder="How many has Kohli scored?"
+          action="Ask"
+          maxLength={200}
+          disabled={asking}
+          onSend={ask}
+        />
+      </Panel>
+      <div className="column-side">
+        <AtTheCrease secondary />
+        <RunsPerOver />
+      </div>
+    </div>
+  );
+}
+
+function Reply({ exchange: { answer, error } }: { exchange: Exchange }) {
+  if (error) {
+    return <p className="mt-3 text-event">{error}</p>;
+  }
+  if (!answer) {
+    return <p className="mt-3 text-soft">Checking the scorecard…</p>;
+  }
+  return (
+    <div className="mt-3 max-w-prose">
+      <p className="whitespace-pre-line">{answer.answer}</p>
+      {answer.source === 'AI' && answer.facts.length > 0 && (
+        <details className="mt-2 text-sm text-soft">
+          <summary className="w-fit hover:text-ink">Written by AI from {answer.facts.length === 1 ? 'this fact' : 'these facts'}</summary>
+          <ul className="mt-1 list-disc pl-5">
+            {answer.facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

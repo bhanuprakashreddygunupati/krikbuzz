@@ -1,0 +1,17 @@
+# Build output
+backend/target/
+frontend/dist/
+
+# Installed packages
+frontend/node_modules/
+
+# Test and tool output
+frontend/test-results/
+frontend/playwright-report/
+*.log
+
+# Editors and systems
+.idea/
+*.iml
+.vscode/
+.DS_Store

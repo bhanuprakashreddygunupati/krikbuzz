@@ -1,0 +1,44 @@
+# Every setting has a default that works on a developer's machine. Use environment variables to change them.
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/css,text/javascript,application/javascript,image/svg+xml
+
+spring:
+  application:
+    name: krikbuzz-live
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/krikbuzz?serverSelectionTimeoutMS=3000}
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+      timeout: 500ms
+      connect-timeout: 500ms
+      repositories:
+        enabled: false
+  jackson:
+    default-property-inclusion: always
+  web:
+    resources:
+      static-locations: ${SITE_LOCATION:classpath:/static/}
+
+krikbuzz:
+  simulator:
+    enabled: ${SIMULATOR_ENABLED:true}
+    interval: ${BALL_INTERVAL:2s}
+  realtime:
+    redis: ${REDIS_ENABLED:true}
+    allowed-origins: ${ALLOWED_ORIGINS:*}
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    admin-email: ${ADMIN_EMAIL:admin@krikbuzz.live}
+    admin-password: ${ADMIN_PASSWORD:}
+    frame-ancestors: ${FRAME_ANCESTORS:'self'}
+  ai:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+    requests-per-minute: ${GEMINI_REQUESTS_PER_MINUTE:15}

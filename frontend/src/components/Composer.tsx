@@ -1,0 +1,70 @@
+import { Send } from 'lucide-react';
+import { type FormEvent, useId, useState } from 'react';
+
+interface Props {
+  label: string;
+  placeholder: string;
+  maxLength: number;
+  /** What to call the button for screen readers. */
+  action: string;
+  error?: string | null;
+  disabled?: boolean;
+  /** Resolves to true when the text was accepted. Otherwise it stays in the box, so nothing has to be typed again. */
+  onSend(text: string): Promise<boolean>;
+}
+
+/** One line of text with a send button. */
+export function Composer({ label, placeholder, maxLength, action, error, disabled = false, onSend }: Props) {
+  const id = useId();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const left = maxLength - text.length;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const message = text.trim();
+    if (!message || busy || disabled) {
+      return;
+    }
+    setBusy(true);
+    if (await onSend(message)) {
+      setText('');
+    }
+    setBusy(false);
+  }
+
+  return (
+    <form onSubmit={submit} className="border-t border-line p-3">
+      <div className="flex gap-2">
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <input
+          id={id}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          autoComplete="off"
+          enterKeyHint="send"
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="h-11 min-w-0 flex-1 rounded-board border border-control bg-ground px-3 text-base placeholder:text-soft"
+        />
+        <button
+          type="submit"
+          aria-label={action}
+          disabled={busy || disabled || !text.trim()}
+          className="grid h-11 w-12 shrink-0 place-items-center rounded-board bg-live text-ground transition-colors enabled:hover:bg-ink disabled:bg-raised disabled:text-soft"
+        >
+          <Send size={20} aria-hidden />
+        </button>
+      </div>
+      {error && (
+        <p id={`${id}-error`} role="alert" className="mt-2 text-event">
+          {error}
+        </p>
+      )}
+      {left <= 40 && <p className="mt-1 text-right text-sm text-soft tabular-nums">{left} left</p>}
+    </form>
+  );
+}
