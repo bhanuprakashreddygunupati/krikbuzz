@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('the match centre', () => {
-  test('opens the match straight away and shows the score', async ({ page }) => {
+  test('shows the home hero and opens the match from it', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page).toHaveURL(/\/matches\/demo/);
     await expect(page).toHaveTitle(/Krikbuzz Live/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Krikbuzz');
+    await page.getByRole('link', { name: 'Open Match Centre' }).click();
+
+    await expect(page).toHaveURL(/\/matches\/demo/);
     await expect(page.getByRole('navigation', { name: 'Match' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Scorecard' })).toBeVisible();
   });

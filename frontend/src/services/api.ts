@@ -1,6 +1,6 @@
 import { session } from './session';
 import type {
-  Answer, Ball, Bucket, ChatMessage, CommentaryLine, InningsSummary, LeaderboardData, Match, MatchSummary, Outcome,
+  Answer, Ball, Bucket, ChatMessage, CommentaryLine, HomeFeed, InningsSummary, LeaderboardData, Match, MatchSummary, Outcome,
   OverRef, Prediction, Session,
 } from './types';
 
@@ -69,6 +69,7 @@ export const api = {
   logIn: (email: string, password: string) => json<Session>('/api/auth/login', { email, password }),
 
   matches: async () => (await json<{ matches: MatchSummary[] }>('/api/matches')).matches,
+  home: () => json<HomeFeed>('/api/home'),
   match: (id: string) => json<Match>(match(id)),
   balls: async (id: string, since: number) => {
     const response = await send(`${match(id)}/balls?since=${since}`);

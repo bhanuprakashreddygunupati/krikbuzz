@@ -7,9 +7,10 @@ export function TopBar() {
   const match = useLive((state) => state.match);
   const { user, signOut, requireSignIn } = useAuth();
   return (
-    <header className="bg-board">
-      <div className="mx-auto flex h-12 max-w-[88rem] items-center gap-3 px-4 md:px-6">
-        <Link to="/" className="text-xl font-extrabold font-stretch-expanded">
+    <header className="sticky top-0 z-40 border-b border-line bg-board/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-[88rem] items-center gap-3 px-4 md:px-6">
+        <Link to="/" className="flex items-center gap-2 text-xl font-extrabold font-stretch-expanded">
+          <span className="size-2.5 rounded-full bg-live shadow-[0_0_12px_color-mix(in_srgb,var(--color-live)_70%,transparent)]" />
           Krikbuzz
         </Link>
         <LiveBadge />
@@ -21,13 +22,16 @@ export function TopBar() {
         <div className="ml-auto flex min-w-0 items-center gap-3">
           {user ? (
             <>
-              <span className="truncate font-medium">{user.name}</span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold text-sky">
+                {user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate font-medium max-sm:hidden">{user.name}</span>
               <button type="button" onClick={signOut} className="h-10 shrink-0 font-medium text-soft hover:text-ink">
                 Sign out
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => void requireSignIn()} className="h-10 shrink-0 font-bold hover:text-live">
+            <button type="button" onClick={() => void requireSignIn()} className="h-9 shrink-0 rounded-full border border-line px-4 font-bold hover:border-live hover:text-live">
               Sign in
             </button>
           )}
@@ -45,7 +49,7 @@ const CONNECTION = {
   offline: 'You are offline',
 };
 
-/** Green while the match is live and this page follows it, orange when the connection is lost. */
+/** Green pill while the match is live and this page follows it, orange when the connection is lost. */
 function LiveBadge() {
   const connection = useLive((state) => state.connection);
   const status = useLive((state) => state.match?.status);
@@ -53,9 +57,18 @@ function LiveBadge() {
   const lost = connection === 'reconnecting' || connection === 'offline';
   const live = connection === 'live' && status === 'LIVE';
   return (
-    <span role="status" className={`inline-flex shrink-0 items-center gap-2 font-bold ${lost ? 'text-event' : live ? 'text-live' : 'text-soft'}`}>
+    <span
+      role="status"
+      className={`inline-flex h-7 shrink-0 items-center gap-2 rounded-full px-3 text-[13px] font-bold ${
+        lost
+          ? 'bg-event/15 text-event'
+          : live
+            ? 'bg-live/15 text-live'
+            : 'bg-panel text-soft'
+      }`}
+    >
       {/* The dot beats once for every ball that arrives. */}
-      <span key={live ? lastSeq : connection} className={`size-2.5 rounded-full bg-current ${live ? 'animate-beat' : ''}`} />
+      <span key={live ? lastSeq : connection} className={`size-2 rounded-full bg-current ${live ? 'animate-beat' : ''}`} />
       {connection === 'live' ? MATCH_STATUS[status ?? 'LIVE'] : CONNECTION[connection]}
     </span>
   );

@@ -4,19 +4,23 @@
 @theme {
   --font-sans: 'Archivo Variable', Arial, sans-serif;
 
-  /* Only these colours exist. Green means live or active, orange means a wicket or trouble; nothing else uses them. */
+  /* Only these colours exist. Green means live or active, orange means a wicket or trouble; nothing else uses them.
+     Royal blue and sky are the hero-visual family from the sample design. */
   --color-*: initial;
-  --color-ground: #071430;
-  --color-board: #0b1c40;
-  --color-panel: #0e2149;
-  --color-raised: #17305f;
-  --color-plate: #1d3a72;
-  --color-line: #1f3767;
+  --color-ground: #010a1c;
+  --color-board: #051231;
+  --color-panel: #071737;
+  --color-raised: #0a2c5c;
+  --color-plate: #10306b;
+  --color-line: #12244a;
   --color-control: #5470ab;
   --color-ink: #f5f8ff;
-  --color-soft: #afbfe0;
-  --color-live: #2df58f;
+  --color-soft: #a7b7d6;
+  --color-live: #1bf56f;
   --color-event: #ff8a2a;
+  --color-royal: #00429f;
+  --color-sky: #95c8fe;
+  --color-deep: #00174a;
 
   --radius-*: initial;
   --radius-board: 4px;
@@ -123,6 +127,62 @@
     from {
       transform: rotateX(90deg);
     }
+  }
+
+  /* Display type for hero headings: wide, heavy, tight, like the sample screens. */
+  .display,
+  .display-xl,
+  .display-lg {
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  .display-xl {
+    font-size: clamp(2.75rem, 7vw, 4.7rem);
+  }
+  .display-lg {
+    font-size: clamp(1.6rem, 3.4vw, 2.35rem);
+  }
+
+  /* The hero stage: royal-blue artwork with a warm flare, as in the sample. */
+  .hero-stage {
+    background:
+      radial-gradient(120% 90% at 82% 18%, color-mix(in srgb, var(--color-event) 26%, transparent), transparent 55%),
+      radial-gradient(110% 100% at 30% 90%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 52%),
+      linear-gradient(142deg, var(--color-deep) 0%, var(--color-royal) 62%, color-mix(in srgb, var(--color-royal) 55%, var(--color-sky)) 100%);
+  }
+  .hero-art {
+    @apply absolute inset-0 size-full object-cover;
+    mix-blend-mode: luminosity;
+    opacity: 0.72;
+  }
+
+  /* Big pill buttons of the sample hero. */
+  .cta,
+  .cta-primary,
+  .cta-secondary {
+    @apply inline-flex h-14 items-center justify-center gap-2 rounded-full px-8 text-[17px] font-bold transition-transform;
+  }
+  .cta:hover,
+  .cta-primary:hover,
+  .cta-secondary:hover {
+    transform: translateY(-2px);
+  }
+  .cta-primary {
+    @apply bg-live text-ground shadow-[0_10px_30px_-10px_color-mix(in_srgb,var(--color-live)60%,transparent)];
+  }
+  .cta-secondary {
+    @apply border border-line bg-board text-ink hover:border-control;
+  }
+
+  /* Card grid of the sample home screens. */
+  .card {
+    @apply rounded-board border border-line bg-panel;
+  }
+  .card-hover {
+    @apply transition-colors hover:border-control hover:bg-raised;
   }
 
   /* Main column and side column, from tablets up. */

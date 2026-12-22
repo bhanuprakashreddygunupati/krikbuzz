@@ -197,6 +197,31 @@ export interface MatchSummary {
   summary: string;
 }
 
+export interface HeroCta {
+  label: string;
+  href: string;
+}
+
+export interface HeroContent {
+  heading: string;
+  sub: string;
+  body: string;
+  primaryCta: HeroCta;
+  secondaryCta: HeroCta;
+}
+
+export interface HomeStat {
+  label: string;
+  value: string;
+}
+
+/** The whole landing page feed: hero copy, headline stats and the match cards. */
+export interface HomeFeed {
+  hero: HeroContent;
+  stats: HomeStat[];
+  matches: MatchSummary[];
+}
+
 export const BUCKETS = ['0-5', '6-10', '11+'] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
