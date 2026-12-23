@@ -23,7 +23,7 @@ export function MatchTabs({ active }: { active: string }) {
     current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [active]);
   return (
-    <nav aria-label="Match" className="no-scrollbar mx-auto max-w-[88rem] overflow-x-auto px-2 md:px-4">
+    <nav aria-label="Match" className="strip no-scrollbar mx-auto max-w-[88rem] overflow-x-auto px-2 md:px-4">
       <ul className="flex">
         {TABS.map(({ path, name }) => (
           <li key={path} className="shrink-0">

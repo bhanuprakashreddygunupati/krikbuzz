@@ -16,7 +16,18 @@ public record Delivery(
         int byes,
         int legByes,
         int wideRuns,
-        Wicket wicket) {
+        Wicket wicket,
+        Review review) {
+
+    /** Without a review, which is every ball until someone asks for one. */
+    public Delivery(String bowlerId, DeliveryType type, int batRuns, int byes, int legByes, int wideRuns, Wicket wicket) {
+        this(bowlerId, type, batRuns, byes, legByes, wideRuns, wicket, null);
+    }
+
+    /** The same delivery after a review; the review never changes how it is scored. */
+    public Delivery withReview(Review review) {
+        return new Delivery(bowlerId, type, batRuns, byes, legByes, wideRuns, wicket, review);
+    }
 
     public Delivery {
         if (batRuns < 0 || batRuns > 6 || byes < 0 || legByes < 0 || wideRuns < 0) {

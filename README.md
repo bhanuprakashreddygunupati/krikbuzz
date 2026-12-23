@@ -34,6 +34,18 @@ fallback text for every AI feature.
 - **Reconnect without loss or duplication** — on every (re)connect the client fetches the balls it missed over REST,
   merges them with the balls held back from the socket, and applies them strictly in `seq` order. A gap in the live
   feed starts the same procedure.
+- **The big-moment animation theme** — a six, four, two, wicket or review lights the whole screen up, and the mood
+  follows the fan: each one says whether it is good or bad news for the side you are cheering for. The team defaults to
+  the country you are watching from (your timezone) and can be switched with one tap; the theme runs through the whole
+  client — drifting hero, waving card grids, buttons that catch the light — and calms down when the device asks for
+  reduced motion.
+- **Decision reviews** — the simulator reviews wickets and close calls, and the feed carries the verdict: "REVIEW WON —
+  the decision is overturned" or "REVIEW LOST — the decision stands", coloured by whose review it was.
+- **Wicket alerts** — opt in once and a falling wicket rings your device: real Web Push (VAPID keys are generated on
+  first run, subscriptions are encrypted per RFC 8291) with local notifications as the fallback.
+- **Offline scorecard** — a service worker keeps the app shell and the match snapshot, so the scorecard still opens
+  without a network. Installable as an app from the manifest.
+- **Voice for Ask the Match** — ask out loud and the browser types it in; answers can be read back to you.
 
 ## Checking it against the SRS acceptance criteria
 
@@ -114,7 +126,8 @@ message per ball — handy for tests and non-browser clients.
 `POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/matches` · and under
 `/api/matches/{id}`: `GET` (snapshot), `GET balls?since=`, `GET commentary?since=`, `GET summaries`
 (each with three highlights), `GET chat?limit=`, `GET leaderboard`, `GET predictions/me`, `POST predictions`,
-`POST chat`, `POST ask`, `POST simulate` (admin only). Errors are `{status, error, message, fields?, retryAfterMs?}`.
+`POST chat`, `POST ask`, `POST simulate` (admin only) · `GET /api/push/vapid-public-key` ·
+`POST /api/push/subscribe` · `POST /api/push/unsubscribe` (both signed in). Errors are `{status, error, message, fields?, retryAfterMs?}`.
 
 ## Running it
 

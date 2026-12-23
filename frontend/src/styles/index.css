@@ -79,7 +79,25 @@
     cursor: pointer;
   }
   dialog::backdrop {
+    background: rgba(1, 10, 28, 0.8);
     background: color-mix(in srgb, var(--color-ground) 80%, transparent);
+  }
+
+  /* Phones first: no grey tap flashes on buttons, no surprise text inflation, no accidental callouts. */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  button,
+  a,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* anything smaller makes iOS zoom into the field */
   }
 }
 
@@ -180,6 +198,156 @@
     @apply border border-line bg-board text-ink hover:border-control;
   }
 
+  /* ---- Animation theme ------------------------------------------------ */
+
+  /* The big-moment curtain: a colour wash, sparks and a display word. */
+  .event-curtain {
+    @apply pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden;
+    animation: event-out 3.2s ease-out both;
+  }
+  .event-curtain::before {
+    content: '';
+    position: absolute;
+    inset: -30%;
+    animation: event-wash 3.2s ease-out both;
+  }
+  .event-good {
+    --spark: var(--color-live);
+    color: var(--color-live);
+  }
+  .event-good::before {
+    background:
+      radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--color-live) 38%, transparent), transparent 70%),
+      radial-gradient(80% 60% at 80% 20%, color-mix(in srgb, var(--color-sky) 22%, transparent), transparent 70%);
+  }
+  .event-bad {
+    --spark: var(--color-event);
+    color: var(--color-event);
+  }
+  .event-bad::before {
+    background:
+      radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--color-event) 34%, transparent), transparent 70%),
+      radial-gradient(80% 60% at 20% 25%, color-mix(in srgb, var(--color-royal) 30%, transparent), transparent 70%);
+  }
+  .event-neutral {
+    --spark: var(--color-sky);
+    color: var(--color-sky);
+  }
+  .event-neutral::before {
+    background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--color-royal) 34%, transparent), transparent 70%);
+  }
+  .event-word {
+    @apply relative text-[clamp(3.5rem,14vw,9rem)];
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 0.95;
+    animation: event-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    text-shadow: 0 0 60px color-mix(in srgb, currentColor 55%, transparent);
+  }
+  .event-shake .event-word {
+    animation: event-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, event-shake 0.5s 0.35s ease-in-out;
+  }
+  .event-line {
+    @apply relative text-[clamp(1.05rem,2.6vw,1.6rem)] text-ink;
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    animation: arrive 0.5s 0.15s ease-out both;
+  }
+  .event-team {
+    @apply text-soft;
+  }
+  .event-sparks {
+    @apply absolute inset-0;
+  }
+  .event-sparks span {
+    position: absolute;
+    top: -2vh;
+    width: 0.55rem;
+    height: 1.15rem;
+    border-radius: 2px;
+    background: var(--spark, var(--color-live));
+    transform: rotate(var(--rot, 0deg));
+    animation: spark-fall 2.8s ease-in both;
+  }
+
+  @keyframes event-out {
+    0% { opacity: 0; }
+    8% { opacity: 1; }
+    75% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  @keyframes event-wash {
+    0% { transform: scale(0.7) rotate(-3deg); opacity: 0; }
+    18% { opacity: 1; }
+    100% { transform: scale(1.15) rotate(2deg); opacity: 0; }
+  }
+  @keyframes event-pop {
+    0% { transform: scale(0.35) translateY(18px); opacity: 0; }
+    60% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes event-shake {
+    0%, 100% { transform: translateX(0) scale(1); }
+    20% { transform: translateX(-12px) scale(1.04); }
+    40% { transform: translateX(10px) scale(1.02); }
+    60% { transform: translateX(-6px) scale(1.03); }
+    80% { transform: translateX(4px) scale(1.01); }
+  }
+  @keyframes spark-fall {
+    0% { transform: rotate(var(--rot, 0deg)) translateY(0); opacity: 0; }
+    12% { opacity: 1; }
+    100% { transform: rotate(calc(var(--rot, 0deg) + 260deg)) translateY(var(--fall, 50vh)); opacity: 0; }
+  }
+
+  /* The hero stage breathes. */
+  .hero-stage {
+    background-size: 170% 170%;
+    animation: hero-drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes hero-drift {
+    from { background-position: 0% 20%; }
+    to { background-position: 100% 80%; }
+  }
+
+  /* Cards and rows arrive in a wave. */
+  .stagger > * {
+    animation: arrive 0.5s ease-out both;
+  }
+  .stagger > *:nth-child(2) { animation-delay: 70ms; }
+  .stagger > *:nth-child(3) { animation-delay: 140ms; }
+  .stagger > *:nth-child(4) { animation-delay: 210ms; }
+  .stagger > *:nth-child(5) { animation-delay: 280ms; }
+  .stagger > *:nth-child(6) { animation-delay: 350ms; }
+  .stagger > *:nth-child(n + 7) { animation-delay: 400ms; }
+
+  /* Buttons catch the light when pointed at. */
+  .cta-primary,
+  .cta-secondary {
+    position: relative;
+    overflow: hidden;
+    transition: transform 160ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  }
+  .cta-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--color-ink) 35%, transparent) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 450ms ease;
+  }
+  /* The shine sweeps under a mouse; a finger just gets the pressed feedback. */
+  @media (hover: hover) {
+    .cta-primary:hover::after {
+      transform: translateX(120%);
+    }
+  }
+  .cta-primary:active,
+  .cta-secondary:active {
+    transform: translateY(0) scale(0.97);
+  }
+
   /* Card grid of the sample home screens. */
   .card {
     @apply rounded-board border border-line bg-panel;
@@ -199,10 +367,43 @@
 
   /* A panel with its own scrolling list, as high as the window allows below the scoreboard. */
   .panel-tall {
-    @apply flex h-[calc(100dvh-13rem)] min-h-96 flex-col sm:h-[calc(100dvh-10rem)] md:h-[calc(100dvh-15.5rem)];
+    @apply flex min-h-96 flex-col;
+    height: calc(100vh - 13rem);
+    height: calc(100dvh - 13rem);
+  }
+  @media (min-width: 640px) {
+    .panel-tall {
+      height: calc(100vh - 10rem);
+      height: calc(100dvh - 10rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .panel-tall {
+      height: calc(100vh - 15.5rem);
+      height: calc(100dvh - 15.5rem);
+    }
   }
   .panel-tall > div:last-child {
     @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  /* Notches and home indicators must not sit on top of the bars. */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* A page at least as tall as the window, on browsers with and without dynamic units. */
+  .page-min {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Tab strips and chip rows: finger-friendly scrolling that does not drag the page with it. */
+  .strip {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
 
   .stats {

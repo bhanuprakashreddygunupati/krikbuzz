@@ -155,6 +155,13 @@ export interface Match {
   recentResults: PastResult[];
 }
 
+/** A decision review that came with this ball. */
+export interface BallReview {
+  teamId: string;
+  won: boolean;
+  originalOut: boolean;
+}
+
 export interface Ball {
   seq: number;
   matchId: string;
@@ -170,6 +177,7 @@ export interface Ball {
   label: string;
   text: string;
   wicket: { batter: BatterLine; fall: FallOfWicket; partnership: Partnership } | null;
+  review: BallReview | null;
   score: LiveScore;
 }
 

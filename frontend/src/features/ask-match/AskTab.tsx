@@ -1,6 +1,8 @@
+import { Volume2 } from 'lucide-react';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 import { Composer } from '../../components/Composer';
 import { Panel } from '../../components/Panel';
+import { speakAloud, speakAvailable, VoiceAsk } from '../../components/VoiceAsk';
 import { useAuth } from '../../context/AuthContext';
 import { useMatch } from '../../context/MatchContext';
 import { useStickToBottom } from '../../hooks/useStickToBottom';
@@ -58,7 +60,7 @@ export function AskTab({ conversation, onChange }: Props) {
   return (
     <div className="columns-main">
       <Panel title="Ask about this match" className="panel-tall">
-        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {conversation.length === 0 && (
             <p className="max-w-prose pt-1 text-soft">
               Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
@@ -76,7 +78,7 @@ export function AskTab({ conversation, onChange }: Props) {
             ))}
           </div>
         </div>
-        <div role="group" aria-label="Suggested questions" className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
+        <div role="group" aria-label="Suggested questions" className="strip no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
           {SUGGESTIONS.map((question) => (
             <button
               key={question}
@@ -95,6 +97,7 @@ export function AskTab({ conversation, onChange }: Props) {
           action="Ask"
           maxLength={200}
           disabled={asking}
+          aside={<VoiceAsk busy={asking} onTranscript={(question) => void ask(question)} />}
           onSend={ask}
         />
       </Panel>
@@ -116,6 +119,18 @@ function Reply({ exchange: { answer, error } }: { exchange: Exchange }) {
   return (
     <div className="mt-3 max-w-prose">
       <p className="whitespace-pre-line">{answer.answer}</p>
+      {speakAvailable() && (
+        <button
+          type="button"
+          onClick={() => speakAloud(answer.answer)}
+          aria-label="Read the answer aloud"
+          title="Read the answer aloud"
+          className="mt-2 inline-flex h-8 items-center gap-2 rounded-board border border-line px-3 text-[13px] font-bold text-soft transition-colors hover:border-control hover:text-ink"
+        >
+          <Volume2 size={16} aria-hidden />
+          Listen
+        </button>
+      )}
       {answer.source === 'AI' && answer.facts.length > 0 && (
         <details className="mt-2 text-sm text-soft">
           <summary className="w-fit hover:text-ink">Written by AI from {answer.facts.length === 1 ? 'this fact' : 'these facts'}</summary>

@@ -10,6 +10,7 @@ import com.krikbuzz.match.MatchEngine;
 import com.krikbuzz.match.Overs;
 import com.krikbuzz.match.Player;
 import com.krikbuzz.match.Player.BowlingStyle;
+import com.krikbuzz.match.Review;
 import com.krikbuzz.match.Team;
 import com.krikbuzz.match.Wicket;
 import java.util.EnumMap;
@@ -51,7 +52,36 @@ public class SimulatedDeliveries {
         Outcome outcome = requested == Outcome.RANDOM
                 ? pick(chances(match, innings, phase, striker, bowler))
                 : requested;
-        return deliver(outcome, bowler, fielding, innings.isFreeHit());
+        Delivery delivery = deliver(outcome, bowler, fielding, innings.isFreeHit());
+        return requested == Outcome.RANDOM ? reviewed(innings, delivery) : delivery;
+    }
+
+    /**
+     * The third umpire joins the random ball. The batting side reviews a wicket; the fielding side reviews a close
+     * not-out. A review that is won changes the call before the ball is scored, so the engine never takes anything
+     * back and the delivery stays a plain, replayable fact.
+     */
+    Delivery reviewed(Innings innings, Delivery delivery) {
+        if (!delivery.isLegal()) {
+            return delivery;
+        }
+        String batting = innings.getBattingTeamId();
+        String fielding = innings.getBowlingTeamId();
+        if (delivery.wicket() != null) {
+            if (!chance(0.35)) {
+                return delivery;
+            }
+            return chance(0.28)
+                    ? Delivery.runs(delivery.bowlerId(), 0).withReview(new Review(batting, true, true))
+                    : delivery.withReview(new Review(batting, false, true));
+        }
+        if (!delivery.isBoundary() && chance(0.025)) {
+            return chance(0.3)
+                    ? Delivery.wicket(delivery.bowlerId(), new Wicket(DismissalType.LBW, null, true))
+                            .withReview(new Review(fielding, true, false))
+                    : delivery.withReview(new Review(fielding, false, false));
+        }
+        return delivery;
     }
 
     private Delivery deliver(Outcome outcome, Player bowler, Team fielding, boolean freeHit) {

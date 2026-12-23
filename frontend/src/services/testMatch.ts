@@ -113,6 +113,7 @@ export function ball(seq: number, score: LiveScore, overrides: Partial<Ball> = {
     label: '0',
     text: 'no run',
     wicket: null,
+    review: null,
     score,
     ...overrides,
   };

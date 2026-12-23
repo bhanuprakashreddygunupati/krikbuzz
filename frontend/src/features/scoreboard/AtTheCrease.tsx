@@ -14,7 +14,7 @@ export function AtTheCrease({ className = '', secondary = false }: { className?:
 
   return (
     <Panel title="At the crease" secondary={secondary} className={className}>
-      <div className="overflow-x-auto">
+      <div className="strip overflow-x-auto">
         <table className="stats">
           <thead>
             <tr>

@@ -5,6 +5,7 @@ import com.krikbuzz.match.DeliveryResult;
 import com.krikbuzz.match.Extras;
 import com.krikbuzz.match.LiveScore;
 import com.krikbuzz.match.Match;
+import com.krikbuzz.match.Review;
 import com.krikbuzz.match.WicketFall;
 import java.time.Instant;
 import org.springframework.data.annotation.Id;
@@ -34,15 +35,18 @@ public record Ball(
         Delivery delivery,
         String label,
         String text,
+        Review review,
         LiveScore score,
         Instant createdAt) {
 
     static Ball of(Match match, long seq, DeliveryResult result, Instant at) {
         Delivery delivery = result.delivery();
+        String text = delivery.review() == null ? result.text() : delivery.review().text() + " " + result.text();
         return new Ball(idOf(match.getId(), seq), match.getId(), seq, match.getCycle(), result.innings(),
                 result.over(), result.ball(), delivery.totalRuns(), delivery.isLegal(),
                 new Extras(delivery.wides(), delivery.noBalls(), delivery.byes(), delivery.legByes()),
-                result.wicket(), result.strikerId(), delivery, delivery.label(), result.text(), result.score(), at);
+                result.wicket(), result.strikerId(), delivery, delivery.label(), text, delivery.review(),
+                result.score(), at);
     }
 
     static String idOf(String matchId, long seq) {
