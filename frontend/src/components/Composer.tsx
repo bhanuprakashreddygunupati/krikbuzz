@@ -50,14 +50,14 @@ export function Composer({ label, placeholder, maxLength, action, error, disable
           autoComplete="off"
           enterKeyHint="send"
           aria-describedby={error ? `${id}-error` : undefined}
-          className="h-11 min-w-0 flex-1 rounded-board border border-control bg-ground px-3 text-base placeholder:text-soft"
+          className="h-11 min-w-0 flex-1 rounded-board border border-control/60 bg-ground/70 px-3 text-base shadow-[0_1px_0_color-mix(in_srgb,var(--color-ink)_6%,transparent)_inset] outline-none transition-colors focus:border-live focus:shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-live)_55%,transparent)] placeholder:text-soft"
         />
         {aside}
         <button
           type="submit"
           aria-label={action}
           disabled={busy || disabled || !text.trim()}
-          className="grid h-11 w-12 shrink-0 place-items-center rounded-board bg-live text-ground transition-colors enabled:hover:bg-ink disabled:bg-raised disabled:text-soft"
+          className="grid h-11 w-12 shrink-0 place-items-center rounded-board bg-live text-ground shadow-[0_10px_22px_-10px_color-mix(in_srgb,var(--color-live)75%,transparent)] transition-colors enabled:hover:bg-ink disabled:bg-raised disabled:text-soft disabled:shadow-none"
         >
           <Send size={20} aria-hidden />
         </button>

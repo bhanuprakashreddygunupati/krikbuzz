@@ -71,7 +71,9 @@ export function AlertsToggle() {
       aria-pressed={on}
       title={problem ?? (on ? 'Wicket alerts are on' : 'Get a notification when a wicket falls')}
       className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-[13px] font-bold transition-colors ${
-        on ? 'border-live bg-live/15 text-live' : 'border-line bg-board text-soft hover:border-control hover:text-ink'
+        on
+          ? 'border-live bg-live/15 text-live shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-live)_65%,transparent)]'
+          : 'border-line bg-board text-soft hover:border-control hover:text-ink'
       }`}
     >
       <span aria-hidden="true">{on ? '🔔' : '🔕'}</span>

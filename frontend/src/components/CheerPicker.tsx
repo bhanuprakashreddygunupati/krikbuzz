@@ -28,7 +28,7 @@ export function CheerPicker() {
           }}
           className={`h-9 rounded-full border px-3 text-[12px] font-bold transition-colors ${
             team === each.id
-              ? 'border-live bg-live/15 text-live'
+              ? 'border-live bg-live/15 text-live shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-live)_65%,transparent)]'
               : 'border-line text-soft hover:border-control hover:text-ink'
           }`}
         >

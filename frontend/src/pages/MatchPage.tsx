@@ -73,7 +73,7 @@ function LoadedMatch({ tab }: { tab: string }) {
   return (
     <>
       <BigEventOverlay />
-      <div className="safe-top sticky top-0 z-20 border-b border-line bg-board">
+      <div className="score-strip safe-top sticky top-0 z-20">
         <div className="flex items-center gap-3 px-3 py-1.5 md:px-6">
           <CheerPicker />
           <div className="ml-auto">
