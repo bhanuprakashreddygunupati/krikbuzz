@@ -15,7 +15,7 @@ export function Panel({ title, aside, secondary = false, className = '', childre
   const id = useId();
   const [open, setOpen] = useState(true);
   return (
-    <section aria-labelledby={`${id}-title`} className={`min-w-0 rounded-board bg-panel ${className}`}>
+    <section aria-labelledby={`${id}-title`} className={`panel min-w-0 ${className}`}>
       <div className="flex min-h-11 items-center gap-3 px-4 pt-2 pb-1">
         <h2 id={`${id}-title`} className="mr-auto text-[17px] font-bold font-stretch-semi-expanded">
           {title}

@@ -14,7 +14,7 @@ export function Scoreboard() {
   const theirs = match.innings.find((innings) => innings.battingTeamId === fielding.id);
 
   return (
-    <section aria-label="Score" className="bg-board">
+    <section aria-label="Score" className="bg-board/40">
       <p className="sr-only">
         {batting.name} {score.runs} for {score.wickets} after {score.overs} overs. {score.summary}.
       </p>

@@ -24,7 +24,7 @@ export function Dialog({ title, onClose, children }: Props) {
         onClose();
       }}
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-board bg-panel text-ink"
+      className="panel m-auto w-[min(26rem,calc(100vw-2rem))] text-ink shadow-[0_40px_90px_-30px_rgba(0,8,30,0.95)]"
     >
       <div className="p-6">
         <div className="mb-1 flex items-start justify-between gap-4">

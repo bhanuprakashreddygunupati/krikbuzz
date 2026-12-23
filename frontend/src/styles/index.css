@@ -24,11 +24,14 @@
 
   --radius-*: initial;
   --radius-board: 4px;
+  --radius-plate: 12px;
+  --radius-bowl: 20px;
 
   --animate-pop: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --animate-arrive: arrive 240ms ease-out both;
   --animate-beat: beat 900ms ease-out;
   --animate-flash: flash 1600ms ease-out;
+  --animate-aurora: aurora 14s ease-in-out infinite alternate;
 
   @keyframes pop {
     from {
@@ -57,6 +60,14 @@
       color: var(--color-ground);
     }
   }
+  @keyframes aurora {
+    from {
+      transform: translate3d(-2%, -1%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(2%, 2%, 0) scale(1.07);
+    }
+  }
 }
 
 @layer base {
@@ -67,6 +78,14 @@
   body {
     @apply bg-ground font-sans text-[15px]/[1.45] text-ink antialiased;
     font-synthesis: none;
+    /* Stadium light: soft royal washes and a whisper of grain behind everything. */
+    background-image:
+      radial-gradient(85% 55% at 88% -12%, color-mix(in srgb, var(--color-royal) 32%, transparent), transparent 62%),
+      radial-gradient(70% 45% at -12% 12%, color-mix(in srgb, var(--color-deep) 85%, transparent), transparent 58%),
+      radial-gradient(58% 42% at 108% 74%, color-mix(in srgb, var(--color-live) 6%, transparent), transparent 62%),
+      radial-gradient(52% 38% at 30% 118%, color-mix(in srgb, var(--color-royal) 22%, transparent), transparent 66%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    background-attachment: scroll;
   }
   ::selection {
     background: color-mix(in srgb, var(--color-live) 35%, transparent);
@@ -104,12 +123,16 @@
 /* A number plate of a hand-operated scoreboard. When the digit changes, the old one drops and the new one lands. */
 @layer components {
   .plate {
-    @apply relative inline-grid place-items-center rounded-board bg-plate font-bold text-ink;
+    @apply relative inline-grid place-items-center rounded-board font-bold text-ink;
     width: 0.86em;
     height: 1.2em;
     font-stretch: 84%;
     line-height: 1;
     perspective: 6em;
+    box-shadow:
+      0 12px 26px -12px color-mix(in srgb, var(--color-royal) 95%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-sky) 16%, transparent) inset;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
   }
   .plate-half {
     @apply absolute inset-0 grid place-items-center rounded-board;
@@ -117,11 +140,15 @@
   }
   .plate-top {
     clip-path: inset(0 0 50% 0);
-    background: color-mix(in srgb, var(--color-plate) 88%, var(--color-ink));
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-plate) 62%, var(--color-ink)),
+      color-mix(in srgb, var(--color-plate) 86%, var(--color-ink))
+    );
   }
   .plate-bottom {
-    @apply bg-plate;
     clip-path: inset(50% 0 0 0);
+    background: linear-gradient(180deg, var(--color-plate), color-mix(in srgb, var(--color-plate) 66%, var(--color-ground)));
   }
   .plate-drop {
     animation: plate-drop 130ms ease-in both;
@@ -169,6 +196,7 @@
 
   /* The hero stage: royal-blue artwork with a warm flare, as in the sample. */
   .hero-stage {
+    border-radius: var(--radius-bowl);
     background:
       radial-gradient(120% 90% at 82% 18%, color-mix(in srgb, var(--color-event) 26%, transparent), transparent 55%),
       radial-gradient(110% 100% at 30% 90%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 52%),
@@ -178,6 +206,18 @@
     @apply absolute inset-0 size-full object-cover;
     mix-blend-mode: luminosity;
     opacity: 0.72;
+  }
+  /* Two slow lights breathe across the artwork. */
+  .hero-stage::after {
+    content: '';
+    position: absolute;
+    inset: -10%;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 32% at 18% 78%, color-mix(in srgb, var(--color-sky) 24%, transparent), transparent 70%),
+      radial-gradient(30% 24% at 82% 18%, color-mix(in srgb, var(--color-ink) 18%, transparent), transparent 70%);
+    mix-blend-mode: screen;
+    animation: aurora 14s ease-in-out infinite alternate;
   }
 
   /* Big pill buttons of the sample hero. */
@@ -192,10 +232,31 @@
     transform: translateY(-2px);
   }
   .cta-primary {
-    @apply bg-live text-ground shadow-[0_10px_30px_-10px_color-mix(in_srgb,var(--color-live)60%,transparent)];
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-live) 78%, var(--color-ink)),
+      var(--color-live) 55%,
+      color-mix(in srgb, var(--color-live) 85%, var(--color-sky))
+    );
+    color: var(--color-ground);
+    box-shadow:
+      0 16px 36px -12px color-mix(in srgb, var(--color-live) 55%, transparent),
+      0 1px 0 color-mix(in srgb, var(--color-ink) 45%, transparent) inset;
+    transition: transform 160ms ease, box-shadow 220ms ease, filter 200ms ease;
+  }
+  .cta-primary:hover {
+    box-shadow:
+      0 20px 48px -12px color-mix(in srgb, var(--color-live) 75%, transparent),
+      0 1px 0 color-mix(in srgb, var(--color-ink) 50%, transparent) inset;
   }
   .cta-secondary {
-    @apply border border-line bg-board text-ink hover:border-control;
+    @apply border border-line text-ink;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 8%, var(--color-board)), var(--color-board));
+    transition: transform 160ms ease, box-shadow 220ms ease, border-color 200ms ease;
+  }
+  .cta-secondary:hover {
+    border-color: var(--color-control);
+    box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--color-royal) 85%, transparent);
   }
 
   /* ---- Animation theme ------------------------------------------------ */
@@ -348,13 +409,124 @@
     transform: translateY(0) scale(0.97);
   }
 
-  /* Card grid of the sample home screens. */
+  /* Card grid of the sample home screens. Glass over the stadium glow, with real depth. */
   .card {
-    @apply rounded-board border border-line bg-panel;
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 4%, transparent) inset;
+    @apply relative rounded-plate border border-line;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 32%),
+      color-mix(in srgb, var(--color-panel) 86%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent) inset,
+      0 22px 44px -28px rgba(0, 8, 30, 0.95);
   }
   .card-hover {
-    @apply transition-colors hover:border-control hover:bg-raised;
+    transition: transform 220ms ease, border-color 200ms ease, box-shadow 260ms ease;
+  }
+  @media (hover: hover) {
+    .card-hover:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--color-control) 60%, var(--color-live));
+      box-shadow:
+        0 32px 64px -30px color-mix(in srgb, var(--color-royal) 85%, transparent),
+        0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent) inset;
+    }
+  }
+  /* A live match card wears a green light bar. */
+  .card-live::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-live), transparent 78%);
+    opacity: 0.85;
+  }
+
+  /* Panels share the glass treatment. */
+  .panel {
+    @apply rounded-plate border border-line;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-ink) 6%, transparent), transparent 10rem),
+      color-mix(in srgb, var(--color-panel) 86%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent) inset,
+      0 22px 44px -30px rgba(0, 8, 30, 0.9);
+  }
+
+  /* The hero headline's live word and other accent words glow softly. */
+  .glow-text {
+    text-shadow: 0 0 38px color-mix(in srgb, currentColor 55%, transparent);
+  }
+
+  /* Hero stat blocks: a fading sky line over each number. */
+  .stat {
+    position: relative;
+    padding-top: 0.85rem;
+  }
+  .stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 30% auto 0;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-sky), transparent);
+    opacity: 0.75;
+  }
+
+  /* Chrome bands: sticky top bar and score strip get a light edge and depth. */
+  .top-bar {
+    background: color-mix(in srgb, var(--color-board) 88%, transparent);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 14px 34px -20px rgba(0, 8, 30, 0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .score-strip {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-raised) 42%, transparent), transparent 95%),
+      color-mix(in srgb, var(--color-board) 92%, transparent);
+    border-bottom: 1px solid var(--color-line);
+    box-shadow: 0 20px 44px -24px color-mix(in srgb, var(--color-royal) 90%, transparent);
+  }
+
+  /* Match tabs: the active one sits in a soft green pill with a glowing edge. */
+  .tab-link {
+    @apply relative grid h-11 place-items-center rounded-full px-4 font-medium text-soft -outline-offset-2 transition-colors;
+  }
+  .tab-link:hover {
+    @apply text-ink;
+  }
+  .tab-link[aria-current] {
+    @apply font-bold text-ink;
+    background: color-mix(in srgb, var(--color-live) 12%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 28%, transparent) inset;
+    text-shadow: 0 0 20px color-mix(in srgb, var(--color-live) 45%, transparent);
+  }
+  .tab-link[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 24% 0 24%;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-live), transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-live) 80%, transparent);
+  }
+  .bottom-link[aria-current] {
+    text-shadow: 0 0 16px color-mix(in srgb, var(--color-live) 55%, transparent);
+  }
+
+  /* The footer closes the page with a thin light line. */
+  .footer-band {
+    position: relative;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-board) 55%, transparent), var(--color-board));
+  }
+  .footer-band::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-live) 55%, transparent) 35%, color-mix(in srgb, var(--color-royal) 75%, transparent) 75%, transparent);
+    opacity: 0.6;
   }
 
   /* Main column and side column, from tablets up. */

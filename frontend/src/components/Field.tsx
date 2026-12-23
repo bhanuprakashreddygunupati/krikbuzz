@@ -11,7 +11,7 @@ export function Field({ label, error, ...input }: ComponentProps<'input'> & { la
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className="h-11 w-full rounded-board border border-control bg-ground px-3 text-base aria-invalid:border-event"
+        className="h-11 w-full rounded-board border border-control/60 bg-ground/70 px-3 text-base shadow-[0_1px_0_color-mix(in_srgb,var(--color-ink)_6%,transparent)_inset] transition-colors outline-none focus:border-live focus:shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-live)_55%,transparent)] aria-invalid:border-event"
         {...input}
       />
       {error && (

@@ -24,12 +24,12 @@ export function HomePage() {
       <main className="flex-1">
       <section className="mx-auto grid max-w-[88rem] items-center gap-8 px-4 py-10 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-14">
         <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-board px-3 py-1.5 text-[13px] font-bold text-soft">
-            <span className="size-2 rounded-full bg-live animate-beat" />
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line/70 bg-board/70 px-3 py-1.5 text-[13px] font-bold text-soft shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--color-royal)_90%,transparent)] backdrop-blur">
+            <span className="size-2 rounded-full bg-live animate-beat shadow-[0_0_10px_color-mix(in_srgb,var(--color-live)_80%,transparent)]" />
             Live cricket, ball by ball
           </p>
           <h1 className="display-xl text-ink">
-            Krikbuzz <span className="text-live">Live</span>
+            Krikbuzz <span className="glow-text text-live">Live</span>
           </h1>
           <p className="mt-5 max-w-xl text-xl text-soft">
             {home?.hero.sub ?? 'Every ball. Every fan. One place.'}
@@ -47,7 +47,7 @@ export function HomePage() {
           </div>
           <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4">
             {(home?.stats ?? []).map((stat) => (
-              <div key={stat.label} className="border-t border-line pt-3">
+              <div key={stat.label} className="stat">
                 <dt className="text-[13px] font-medium uppercase tracking-wide text-soft">{stat.label}</dt>
                 <dd className="display-lg text-ink">{stat.value}</dd>
               </div>
@@ -70,8 +70,8 @@ export function HomePage() {
                 onClick={() => setFilter(name)}
                 className={`h-9 rounded-full border px-4 text-[14px] font-bold transition-colors ${
                   filter === name
-                    ? 'border-live bg-live/15 text-live'
-                    : 'border-line bg-board text-soft hover:border-control hover:text-ink'
+                    ? 'border-live bg-live/15 text-live shadow-[0_0_20px_-4px_color-mix(in_srgb,var(--color-live)_65%,transparent)]'
+                    : 'border-line bg-board/70 text-soft hover:border-control hover:text-ink'
                 }`}
               >
                 {name}
@@ -118,10 +118,10 @@ export function HomePage() {
         </ul>
       </section>
 
-      <footer className="border-t border-line bg-board">
+      <footer className="footer-band">
         <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-8 text-soft md:px-6">
           <p className="flex items-center gap-2 font-bold text-ink">
-            <span className="size-2 rounded-full bg-live" />
+            <span className="size-2 rounded-full bg-live shadow-[0_0_10px_color-mix(in_srgb,var(--color-live)_80%,transparent)]" />
             Krikbuzz Live
           </p>
           <p>Ball-by-ball scores, predictions, fan chat and Ask the Match.</p>
@@ -143,12 +143,12 @@ function fits(status: MatchStatus, filter: Filter): boolean {
 /** The artwork stage of the sample hero, with the featured match floating on it. */
 function HeroStage({ featured }: { featured?: MatchSummary }) {
   return (
-    <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-board border border-line shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--color-royal)_55%,transparent)]">
+    <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-bowl border border-line shadow-[0_40px_90px_-30px_color-mix(in_srgb,var(--color-royal)_75%,transparent)]">
       <img src={heroArt} alt="" className="hero-art" />
       {featured && (
         <Link
           to={`/matches/${featured.id}`}
-          className="card-hover card absolute inset-x-4 bottom-4 block bg-ground/85 p-4 backdrop-blur"
+          className="card-hover card absolute inset-x-4 bottom-4 z-10 block bg-ground/85 p-4 backdrop-blur"
         >
           <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
             <span>{featured.title}</span>
@@ -172,7 +172,7 @@ function MatchCard({ match }: { match: MatchSummary }) {
   return (
     <Link
       to={`/matches/${match.id}`}
-      className="card card-hover group block p-5 transition-transform hover:-translate-y-0.5"
+      className={`${match.status === 'LIVE' ? 'card-live ' : ''}card card-hover group block p-5`}
     >
       <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
         <span className="flex items-center gap-2">

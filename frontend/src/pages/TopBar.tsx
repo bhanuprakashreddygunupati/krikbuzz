@@ -7,7 +7,7 @@ export function TopBar() {
   const match = useOptionalLive((state) => state.match);
   const { user, signOut, requireSignIn } = useAuth();
   return (
-    <header className="safe-top sticky top-0 z-40 border-b border-line bg-board/95 backdrop-blur">
+    <header className="top-bar safe-top sticky top-0 z-40">
       <div className="mx-auto flex h-14 max-w-[88rem] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 py-2 text-lg font-extrabold font-stretch-expanded sm:text-xl">
           <span className="size-2.5 rounded-full bg-live shadow-[0_0_12px_color-mix(in_srgb,var(--color-live)_70%,transparent)]" />
@@ -67,9 +67,9 @@ function LiveBadge() {
       title={wording}
       className={`inline-flex h-7 min-w-0 shrink items-center gap-2 rounded-full px-3 text-[13px] font-bold ${
         lost
-          ? 'bg-event/15 text-event'
+          ? 'bg-event/15 text-event shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-event)_60%,transparent)]'
           : live
-            ? 'bg-live/15 text-live'
+            ? 'bg-live/15 text-live shadow-[0_0_18px_-4px_color-mix(in_srgb,var(--color-live)_60%,transparent)]'
             : 'bg-panel text-soft'
       }`}
     >

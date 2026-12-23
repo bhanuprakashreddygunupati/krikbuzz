@@ -17,13 +17,13 @@ export function BallChip({ label, fresh = false }: Props) {
 
 function lookOf(label: string): string {
   if (label.startsWith('W')) {
-    return 'bg-event text-ground';
+    return 'bg-event text-ground shadow-[0_0_14px_color-mix(in_srgb,var(--color-event)_45%,transparent)]';
   }
   switch (label) {
     case '6':
-      return 'bg-ink text-ground';
+      return 'bg-ink text-ground shadow-[0_0_16px_color-mix(in_srgb,var(--color-ink)_45%,transparent)]';
     case '4':
-      return 'ring-2 ring-ink ring-inset';
+      return 'ring-2 ring-ink ring-inset shadow-[0_0_12px_color-mix(in_srgb,var(--color-ink)_25%,transparent)]';
     case '0':
       return 'text-soft ring-1 ring-control ring-inset';
     default:

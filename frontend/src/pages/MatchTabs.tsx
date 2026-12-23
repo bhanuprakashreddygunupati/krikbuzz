@@ -23,7 +23,7 @@ export function MatchTabs({ active }: { active: string }) {
     current.current?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [active]);
   return (
-    <nav aria-label="Match" className="strip no-scrollbar mx-auto max-w-[88rem] overflow-x-auto px-2 md:px-4">
+    <nav aria-label="Match" className="strip no-scrollbar mx-auto max-w-[88rem] overflow-x-auto px-2 py-1 md:px-4">
       <ul className="flex">
         {TABS.map(({ path, name }) => (
           <li key={path} className="shrink-0">
@@ -31,7 +31,7 @@ export function MatchTabs({ active }: { active: string }) {
               ref={path === active ? current : undefined}
               to={addressOf(id, path)}
               aria-current={path === active ? 'page' : undefined}
-              className="relative grid h-11 place-items-center px-3 font-medium text-soft -outline-offset-2 transition-colors hover:text-ink aria-[current]:font-bold aria-[current]:text-ink aria-[current]:after:absolute aria-[current]:after:inset-x-3 aria-[current]:after:bottom-0 aria-[current]:after:h-[3px] aria-[current]:after:bg-live"
+              className="tab-link"
             >
               {name}
             </Link>
@@ -60,7 +60,7 @@ export function BottomNav({ active }: { active: string }) {
             <Link
               to={addressOf(id, path)}
               aria-current={covers.includes(active) ? 'page' : undefined}
-              className="flex h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium text-soft -outline-offset-2 aria-[current]:font-bold aria-[current]:text-live"
+              className="bottom-link flex h-14 flex-col items-center justify-center gap-0.5 text-[13px] font-medium text-soft -outline-offset-2 aria-[current]:font-bold aria-[current]:text-live"
             >
               <Icon size={22} aria-hidden />
               {name}
