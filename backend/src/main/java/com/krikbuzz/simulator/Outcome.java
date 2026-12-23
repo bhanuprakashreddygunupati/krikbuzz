@@ -13,5 +13,9 @@ public enum Outcome {
     LEG_BYE,
     WIDE,
     NO_BALL,
-    WICKET
+    WICKET,
+    /** The batting side reviews an out decision and it is overturned. */
+    REVIEW_WON,
+    /** The batting side reviews an out decision and the umpire's call stands. */
+    REVIEW_LOST
 }

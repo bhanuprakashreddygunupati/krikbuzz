@@ -729,6 +729,129 @@
       transform: rotate(360deg);
     }
   }
+
+  /* ---- The stadium scene: a bat, a ball, the stands and then the number ---- */
+
+  .event-scene {
+    @apply relative flex flex-col items-center;
+    gap: 0.4rem;
+    animation: scene-in 0.35s ease-out both;
+  }
+  @keyframes scene-in {
+    0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+    100% { opacity: 1; transform: none; }
+  }
+  .stadium-scene {
+    width: min(88vw, 26rem);
+    overflow: visible;
+  }
+
+  /* The bat swings through the line of the ball. */
+  .bat-swing {
+    transform-origin: 164px 161px;
+    animation: bat-swing 0.5s 0.25s cubic-bezier(0.3, 0.8, 0.4, 1) both;
+  }
+  @keyframes bat-swing {
+    0% { transform: rotate(-58deg); }
+    62% { transform: rotate(72deg); }
+    100% { transform: rotate(62deg); }
+  }
+
+  /* The ball rides its path from the middle of the pitch. */
+  .ball-flight {
+    offset-rotate: 0deg;
+    opacity: 0;
+    animation: ball-flight both;
+  }
+  .ball-six {
+    offset-path: path('M198 166 Q282 30 302 140');
+    animation-duration: 0.85s;
+    animation-delay: 0.45s;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.45, 1);
+  }
+  .ball-four {
+    offset-path: path('M198 168 Q276 190 330 182');
+    animation-duration: 0.6s;
+    animation-delay: 0.45s;
+    animation-timing-function: cubic-bezier(0.3, 0.4, 0.6, 1);
+  }
+  @keyframes ball-flight {
+    0% { offset-distance: 0%; opacity: 1; }
+    82% { opacity: 1; }
+    100% { offset-distance: 100%; opacity: 0; }
+  }
+
+  /* The crowd takes it: the stands flare as the ball lands. */
+  .crowd-dots {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: crowd-flare 0.9s 1.3s ease-out both;
+  }
+  @keyframes crowd-flare {
+    0% { transform: scale(1); filter: brightness(1); }
+    30% { transform: scale(1.06); filter: brightness(2.1); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+  .landing-ring {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: landing-ring 0.7s 1.28s ease-out both;
+  }
+  @keyframes landing-ring {
+    0% { opacity: 0.9; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(2.6); }
+  }
+
+  /* The number itself lands big, after the stadium has had its moment. */
+  .boundary-number {
+    font-size: clamp(4.5rem, 18vw, 9.5rem);
+    font-stretch: 118%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-shadow: 0 0 70px color-mix(in srgb, currentColor 65%, transparent);
+    animation: number-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  }
+  @keyframes number-pop {
+    0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+    55% { transform: scale(1.16) rotate(2deg); opacity: 1; }
+    78% { transform: scale(0.97) rotate(0deg); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ---- The umpire scene: the classic review signals ---- */
+
+  .umpire-scene {
+    width: min(60vw, 13rem);
+    overflow: visible;
+  }
+  .umpire-arm,
+  .umpire-finger {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  .umpire-arm-left {
+    animation: arm-draw 0.5s 0.3s ease-out both;
+  }
+  .umpire-arm-right {
+    animation: arm-draw 0.45s 0.45s ease-out both;
+  }
+  .umpire-finger {
+    animation: arm-draw 0.25s 0.9s ease-out both;
+  }
+  @keyframes arm-draw {
+    to { stroke-dashoffset: 0; }
+  }
+  .review-word {
+    font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+    font-stretch: 118%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 55px color-mix(in srgb, currentColor 55%, transparent);
+    animation: event-pop 0.5s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
 }
 
 @utility no-scrollbar {

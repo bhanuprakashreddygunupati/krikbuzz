@@ -94,13 +94,14 @@ function play(name: SoundName, mood: Mood = 'neutral'): void {
   }
   const now = ctx.currentTime;
   switch (name) {
+    // The boundary scene: the bat meets the ball, and the crowd rises as it lands.
     case 'six':
-      crack(ctx, now);
-      crowd(ctx, now + 0.06, 1, 2, 1.1);
+      crack(ctx, now + 0.4);
+      crowd(ctx, now + 1.3, 1, 1.6, 1.1);
       break;
     case 'four':
-      crack(ctx, now);
-      crowd(ctx, now + 0.06, 0.62, 1.35, 1);
+      crack(ctx, now + 0.4);
+      crowd(ctx, now + 1.05, 0.62, 1.2, 1);
       break;
     case 'out':
       thud(ctx, now);
