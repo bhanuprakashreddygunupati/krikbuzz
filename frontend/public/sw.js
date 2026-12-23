@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
           found ||
           fetch(request).then((response) => {
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, copy));
+            event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {}));
             return response;
           }),
       ),
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {}));
           return response;
         })
         .catch(() => caches.match(request).then((found) => found || Response.error())),
