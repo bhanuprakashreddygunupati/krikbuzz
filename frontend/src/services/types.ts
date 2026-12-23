@@ -184,6 +184,8 @@ export interface CommentaryLine {
 export interface InningsSummary {
   innings: number;
   text: string;
+  /** The three points of the innings: total, top scorer, best bowler. */
+  highlights: string[];
   status: TextSource;
 }
 

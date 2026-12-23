@@ -23,7 +23,21 @@ export function CommentaryFeed({ balls, overSummaries = true }: { balls: Ball[];
             {ball.score.status !== 'LIVE' && (
               <li className="border-t border-line bg-raised px-4 py-3">
                 <p className="font-bold">{ball.score.summary}</p>
-                {summary && <p className="mt-1 max-w-prose">{summary.text}</p>}
+                {summary && (
+                  <div className="mt-1 max-w-prose">
+                    <p>{summary.text}</p>
+                    {summary.highlights?.length > 0 && (
+                      <ul className="mt-1.5 grid gap-0.5 text-soft">
+                        {summary.highlights.map((highlight) => (
+                          <li key={highlight} className="flex gap-2">
+                            <span aria-hidden="true" className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-live" />
+                            {highlight}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </li>
             )}
             {overSummaries && over?.finished && (

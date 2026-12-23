@@ -1,16 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import heroArt from '../assets/hero-art.jpg';
 import { api } from '../services/api';
-import type { MatchSummary } from '../services/types';
+import type { MatchStatus, MatchSummary } from '../services/types';
+
+const FILTERS = ['All', 'Live', 'Upcoming', 'Finished'] as const;
+type Filter = (typeof FILTERS)[number];
 
 /**
  * The landing screen of the sample design: a split hero with display heading,
  * twin pill CTAs and the royal-blue artwork stage, then the match cards grid.
  */
 export function HomePage() {
-  const { data: home, error, refetch } = useQuery({ queryKey: ['home'], queryFn: api.home });
-  const matches = home?.matches;
+  const { data: home, error, refetch, isLoading } = useQuery({ queryKey: ['home'], queryFn: api.home });
+  const [filter, setFilter] = useState<Filter>('All');
+  const matches = home?.matches ?? [];
+  const shown = matches.filter((match) => fits(match.status, filter));
   return (
     <main>
       <section className="mx-auto grid max-w-[88rem] items-center gap-8 px-4 py-10 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-14">
@@ -46,13 +52,29 @@ export function HomePage() {
           </dl>
         </div>
 
-        <HeroStage featured={matches?.[0]} />
+        <HeroStage featured={matches[0]} />
       </section>
 
       <section className="mx-auto max-w-[88rem] px-4 pb-16 md:px-6">
-        <div className="mb-5 flex items-end justify-between gap-4">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <h2 className="display-lg">Matches</h2>
-          <p className="text-soft">Scores refresh on every ball.</p>
+          <div role="group" aria-label="Filter matches" className="flex flex-wrap gap-2">
+            {FILTERS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={filter === name}
+                onClick={() => setFilter(name)}
+                className={`h-9 rounded-full border px-4 text-[14px] font-bold transition-colors ${
+                  filter === name
+                    ? 'border-live bg-live/15 text-live'
+                    : 'border-line bg-board text-soft hover:border-control hover:text-ink'
+                }`}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         </div>
         {error && (
           <div className="card p-6">
@@ -62,23 +84,62 @@ export function HomePage() {
             </button>
           </div>
         )}
-        {matches?.length === 0 && !error && <p className="text-soft">No match is on right now.</p>}
+        {isLoading && (
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+            {[0, 1, 2].map((n) => (
+              <li key={n} className="card animate-pulse p-5">
+                <div className="h-3 w-1/3 rounded bg-raised" />
+                <div className="mt-4 h-6 w-2/3 rounded bg-raised" />
+                <div className="mt-2 h-6 w-1/2 rounded bg-raised" />
+                <div className="mt-4 h-3 w-5/6 rounded bg-board" />
+              </li>
+            ))}
+          </ul>
+        )}
+        {!isLoading && shown.length === 0 && !error && (
+          <div className="card grid place-items-center gap-2 p-10 text-center">
+            <p className="text-lg font-bold">{matches.length === 0 ? 'No match is on right now' : `Nothing ${filter.toLowerCase()} right now`}</p>
+            <p className="text-soft">
+              {matches.length === 0
+                ? 'The next game will appear here the moment it starts.'
+                : 'Try another filter — the other games are still on.'}
+            </p>
+          </div>
+        )}
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {matches?.map((match) => (
+          {shown.map((match) => (
             <li key={match.id}>
               <MatchCard match={match} />
             </li>
           ))}
         </ul>
       </section>
+
+      <footer className="border-t border-line bg-board">
+        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-8 text-soft md:px-6">
+          <p className="flex items-center gap-2 font-bold text-ink">
+            <span className="size-2 rounded-full bg-live" />
+            Krikbuzz Live
+          </p>
+          <p>Ball-by-ball scores, predictions, fan chat and Ask the Match.</p>
+          <p className="ml-auto text-[13px]">Built for fans who never leave the game.</p>
+        </div>
+      </footer>
     </main>
   );
+}
+
+function fits(status: MatchStatus, filter: Filter): boolean {
+  if (filter === 'All') return true;
+  if (filter === 'Live') return status === 'LIVE' || status === 'INNINGS_BREAK';
+  if (filter === 'Finished') return status === 'COMPLETED';
+  return false;
 }
 
 /** The artwork stage of the sample hero, with the featured match floating on it. */
 function HeroStage({ featured }: { featured?: MatchSummary }) {
   return (
-    <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-board border border-line">
+    <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-board border border-line shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--color-royal)_55%,transparent)]">
       <img src={heroArt} alt="" className="hero-art" />
       {featured && (
         <Link
@@ -105,11 +166,22 @@ function HeroStage({ featured }: { featured?: MatchSummary }) {
 
 function MatchCard({ match }: { match: MatchSummary }) {
   return (
-    <Link to={`/matches/${match.id}`} className="card card-hover block p-5">
+    <Link
+      to={`/matches/${match.id}`}
+      className="card card-hover group block p-5 transition-transform hover:-translate-y-0.5"
+    >
       <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
-        <span>{match.title}, {match.format}</span>
+        <span className="flex items-center gap-2">
+          <span
+            className={`size-2 rounded-full ${
+              match.status === 'LIVE' ? 'bg-live animate-beat' : match.status === 'COMPLETED' ? 'bg-control' : 'bg-event'
+            }`}
+          />
+          {match.title}, {match.format}
+        </span>
         {match.status === 'LIVE' && <span className="rounded-full bg-live/15 px-2.5 py-1 text-live">Live</span>}
         {match.status === 'COMPLETED' && <span className="rounded-full bg-panel px-2.5 py-1">Match over</span>}
+        {match.status === 'INNINGS_BREAK' && <span className="rounded-full bg-event/15 px-2.5 py-1 text-event">Innings break</span>}
       </span>
       {match.teams.map((team) => (
         <span key={team.id} className="mt-2 flex items-baseline justify-between gap-3 text-xl font-bold text-ink">
@@ -118,6 +190,11 @@ function MatchCard({ match }: { match: MatchSummary }) {
         </span>
       ))}
       <span className="mt-2 block text-soft">{match.summary}</span>
+      <span className="mt-3 flex items-center gap-2 text-[13px] font-bold text-soft transition-colors group-hover:text-live">
+        Match centre
+        <span aria-hidden="true">→</span>
+        <span className="ml-auto">{match.venue}</span>
+      </span>
     </Link>
   );
 }

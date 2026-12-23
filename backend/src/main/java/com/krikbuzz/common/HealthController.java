@@ -2,6 +2,7 @@ package com.krikbuzz.common;
 
 import com.krikbuzz.ai.Llm;
 import com.krikbuzz.config.KrikbuzzProperties;
+import java.util.Map;
 import org.bson.Document;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.redis.connection.RedisConnection;
@@ -12,7 +13,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Only a lost database makes a server unhealthy. Without Redis or AI the live score still works. */
+/**
+ * {@code GET /api/health} answers the published contract exactly: {@code {"status":"ok"}} when the server can serve
+ * fans. Only a lost database makes it unhealthy; without Redis or AI the live score still works. The component checks
+ * are at {@code /api/health/details} for operators.
+ */
 @RestController
 public class HealthController {
 
@@ -28,16 +33,23 @@ public class HealthController {
         this.usesRedis = properties.realtime().redis();
     }
 
-    public record Health(String status, String mongo, String redis, String ai) {
+    public record Details(String status, String mongo, String redis, String ai) {
     }
 
     @GetMapping("/api/health")
-    public ResponseEntity<Health> health() {
+    public ResponseEntity<Map<String, String>> health() {
+        boolean database = succeeds(() -> mongo.executeCommand(new Document("ping", 1)));
+        return ResponseEntity.status(database ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
+                .body(Map.of("status", database ? "ok" : "DOWN"));
+    }
+
+    @GetMapping("/api/health/details")
+    public ResponseEntity<Details> details() {
         boolean database = succeeds(() -> mongo.executeCommand(new Document("ping", 1)));
         String cache = !usesRedis ? "OFF"
                 : succeeds(() -> redis.execute((RedisCallback<String>) RedisConnection::ping)) ? "UP" : "DOWN";
         return ResponseEntity.status(database ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
-                .body(new Health(database ? "UP" : "DOWN", database ? "UP" : "DOWN", cache,
+                .body(new Details(database ? "ok" : "DOWN", database ? "UP" : "DOWN", cache,
                         llm.isEnabled() ? "ON" : "OFF"));
     }
 
