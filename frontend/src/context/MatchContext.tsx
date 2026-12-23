@@ -107,6 +107,18 @@ export function useLive<T>(select: (state: LiveState) => T): T {
   return useSyncExternalStore(live.subscribe, () => select(live.getState()));
 }
 
+/**
+ * The same, for pages that may sit outside a match — the home page and its header. Returns null when no match is
+ * being followed.
+ */
+export function useOptionalLive<T>(select: (state: LiveState) => T): T | null {
+  const live = useContext(MatchContext);
+  return useSyncExternalStore(
+    live?.subscribe ?? (() => () => {}),
+    () => (live ? select(live.getState()) : null),
+  );
+}
+
 /** The match, for everything that is only shown once it has loaded. */
 export function useMatch(): Match {
   return useLive((state) => state.match)!;

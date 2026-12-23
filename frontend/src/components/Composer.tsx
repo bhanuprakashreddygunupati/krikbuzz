@@ -1,5 +1,5 @@
 import { Send } from 'lucide-react';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, type ReactNode, useId, useState } from 'react';
 
 interface Props {
   label: string;
@@ -9,12 +9,14 @@ interface Props {
   action: string;
   error?: string | null;
   disabled?: boolean;
+  /** Extra controls between the text box and the send button, such as the microphone. */
+  aside?: ReactNode;
   /** Resolves to true when the text was accepted. Otherwise it stays in the box, so nothing has to be typed again. */
   onSend(text: string): Promise<boolean>;
 }
 
 /** One line of text with a send button. */
-export function Composer({ label, placeholder, maxLength, action, error, disabled = false, onSend }: Props) {
+export function Composer({ label, placeholder, maxLength, action, error, disabled = false, aside, onSend }: Props) {
   const id = useId();
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,6 +52,7 @@ export function Composer({ label, placeholder, maxLength, action, error, disable
           aria-describedby={error ? `${id}-error` : undefined}
           className="h-11 min-w-0 flex-1 rounded-board border border-control bg-ground px-3 text-base placeholder:text-soft"
         />
+        {aside}
         <button
           type="submit"
           aria-label={action}

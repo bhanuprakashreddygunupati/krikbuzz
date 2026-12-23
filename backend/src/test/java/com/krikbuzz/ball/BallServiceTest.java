@@ -113,7 +113,7 @@ class BallServiceTest extends IntegrationTest {
         Ball first = bowl(Outcome.ONE);
         Ball copy = new Ball("another-id", first.matchId(), first.seq(), first.cycle(), first.innings(), first.over(),
                 first.ball(), first.runs(), first.legal(), first.extras(), first.wicket(), first.strikerId(),
-                first.delivery(), first.label(), first.text(), first.score(), first.createdAt());
+                first.delivery(), first.label(), first.text(), first.review(), first.score(), first.createdAt());
         assertThatThrownBy(() -> mongo.insert(copy)).isInstanceOf(DuplicateKeyException.class);
     }
 

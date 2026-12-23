@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
+import { AlertsToggle } from '../components/AlertsToggle';
+import { BigEventOverlay } from '../components/EventOverlay';
+import { CheerPicker } from '../components/CheerPicker';
 import { Button } from '../components/Button';
 import { MatchProvider, useLive, useMatch } from '../context/MatchContext';
 import { useToast } from '../context/ToastContext';
@@ -69,7 +72,14 @@ function LoadedMatch({ tab }: { tab: string }) {
 
   return (
     <>
+      <BigEventOverlay />
       <div className="sticky top-0 z-20 border-b border-line bg-board">
+        <div className="flex items-center gap-3 px-3 py-1.5 md:px-6">
+          <CheerPicker />
+          <div className="ml-auto">
+            <AlertsToggle />
+          </div>
+        </div>
         <Scoreboard />
         <MatchTabs active={tab} />
       </div>

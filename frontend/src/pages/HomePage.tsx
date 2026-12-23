@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import heroArt from '../assets/hero-art.jpg';
 import { api } from '../services/api';
 import type { MatchStatus, MatchSummary } from '../services/types';
+import { TopBar } from './TopBar';
 
 const FILTERS = ['All', 'Live', 'Upcoming', 'Finished'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -18,7 +19,9 @@ export function HomePage() {
   const matches = home?.matches ?? [];
   const shown = matches.filter((match) => fits(match.status, filter));
   return (
-    <main>
+    <div className="flex min-h-dvh flex-col">
+      <TopBar />
+      <main className="flex-1">
       <section className="mx-auto grid max-w-[88rem] items-center gap-8 px-4 py-10 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-14">
         <div>
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-board px-3 py-1.5 text-[13px] font-bold text-soft">
@@ -106,7 +109,7 @@ export function HomePage() {
             </p>
           </div>
         )}
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((match) => (
             <li key={match.id}>
               <MatchCard match={match} />
@@ -125,7 +128,8 @@ export function HomePage() {
           <p className="ml-auto text-[13px]">Built for fans who never leave the game.</p>
         </div>
       </footer>
-    </main>
+      </main>
+    </div>
   );
 }
 

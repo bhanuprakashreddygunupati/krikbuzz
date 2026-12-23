@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useLive } from '../context/MatchContext';
+import { useOptionalLive } from '../context/MatchContext';
 
 /** The name of the site, which match this is, whether it is live, and the account. */
 export function TopBar() {
-  const match = useLive((state) => state.match);
+  const match = useOptionalLive((state) => state.match);
   const { user, signOut, requireSignIn } = useAuth();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-board/95 backdrop-blur">
@@ -51,9 +51,12 @@ const CONNECTION = {
 
 /** Green pill while the match is live and this page follows it, orange when the connection is lost. */
 function LiveBadge() {
-  const connection = useLive((state) => state.connection);
-  const status = useLive((state) => state.match?.status);
-  const lastSeq = useLive((state) => state.match?.lastSeq);
+  const connection = useOptionalLive((state) => state.connection);
+  const status = useOptionalLive((state) => state.match?.status);
+  const lastSeq = useOptionalLive((state) => state.match?.lastSeq);
+  if (connection === null) {
+    return null;
+  }
   const lost = connection === 'reconnecting' || connection === 'offline';
   const live = connection === 'live' && status === 'LIVE';
   return (

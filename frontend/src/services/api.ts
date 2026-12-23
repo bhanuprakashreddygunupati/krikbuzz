@@ -92,4 +92,13 @@ export const api = {
 
   simulate: (id: string, outcome: Outcome) =>
     json<{ balls: Ball[] }>(`${match(id)}/simulate`, { count: 1, outcome }),
+
+  pushSubscribe: (matchId: string, subscription: PushSubscriptionJSON) =>
+    json<{ status: string }>('/api/push/subscribe', {
+      endpoint: subscription.endpoint,
+      matchId,
+      keys: subscription.keys,
+    }),
+  pushUnsubscribe: (endpoint: string) =>
+    json<{ status: string }>('/api/push/unsubscribe', { endpoint }),
 };
