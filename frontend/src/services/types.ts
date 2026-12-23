@@ -279,11 +279,36 @@ export interface User {
   name: string;
   email: string;
   role: 'FAN' | 'ADMIN';
+  /** The two-letter country of the fan's mobile number: where we assume they are watching from. */
+  country: string | null;
 }
 
 export interface Session {
   token: string;
   user: User;
+}
+
+/** Where the two verification messages went. */
+export interface SentTo {
+  email: string;
+  mobile: string;
+}
+
+/** The verification codes and links. Only present while the server runs without a mail or SMS gateway. */
+export interface VerificationDelivery {
+  emailCode: string;
+  mobileCode: string;
+  emailLink: string;
+  mobileLink: string;
+}
+
+/** What every auth call answers with: a signed-in session, or the verification still owed. */
+export interface AuthOutcome {
+  status: 'SIGNED_IN' | 'PENDING_VERIFICATION';
+  token?: string | null;
+  user: User;
+  sentTo?: SentTo;
+  delivery?: VerificationDelivery | null;
 }
 
 /** What an admin can ask the simulator to bowl. The server knows a few more. */

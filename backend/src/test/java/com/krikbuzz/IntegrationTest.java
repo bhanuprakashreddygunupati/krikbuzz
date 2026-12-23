@@ -66,12 +66,24 @@ public abstract class IntegrationTest {
         return simulation.bowl(matchId, outcome, count);
     }
 
-    /** Registers a new fan and returns the token. */
+    /** Registers a new fan, verifies both channels and returns the token. */
     protected String signUp() {
-        ResponseEntity<JsonNode> response = post("/api/auth/signup", null, Map.of("name", "Asha",
-                "email", UUID.randomUUID() + "@test.local", "password", "correct horse"));
-        assertThat(response.getStatusCode().value()).isEqualTo(201);
-        return response.getBody().get("token").asText();
+        return signUp(UUID.randomUUID() + "@test.local");
+    }
+
+    /** Registers and verifies a fan with the given email, and returns the token. */
+    protected String signUp(String email) {
+        ResponseEntity<JsonNode> created = post("/api/auth/signup", null, Map.of("name", "Asha",
+                "email", email, "password", "correct horse",
+                "dialCode", "+91", "mobile", "9876543210", "country", "IN"));
+        assertThat(created.getStatusCode().value()).isEqualTo(201);
+        assertThat(created.getBody().get("status").asText()).isEqualTo("PENDING_VERIFICATION");
+        JsonNode delivery = created.getBody().get("delivery");
+        ResponseEntity<JsonNode> opened = post("/api/auth/verify", null, Map.of("email", email,
+                "emailCode", delivery.get("emailCode").asText(),
+                "mobileCode", delivery.get("mobileCode").asText()));
+        assertThat(opened.getStatusCode().value()).isEqualTo(200);
+        return opened.getBody().get("token").asText();
     }
 
     protected String logInAsAdmin() {

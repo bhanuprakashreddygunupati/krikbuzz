@@ -60,7 +60,12 @@ public record KrikbuzzProperties(
             @DefaultValue("admin@krikbuzz.live") String adminEmail,
             @DefaultValue("") String adminPassword,
             @DefaultValue("10") @Min(1) int loginAttemptsPerMinute,
-            @DefaultValue("'self'") String frameAncestors) {
+            @DefaultValue("'self'") String frameAncestors,
+            /**
+             * Hand the verification codes and links straight to the browser, because this deployment has no mail or
+             * SMS gateway. Turn it off the moment a real one is wired in.
+             */
+            @DefaultValue("true") boolean demoVerification) {
     }
 
     public record Chat(

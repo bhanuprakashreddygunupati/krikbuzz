@@ -29,6 +29,8 @@ export const session = {
       // Private windows can refuse storage. The session then lasts until the page is closed.
     }
     listeners.forEach((listener) => listener());
+    // So page furniture like the support prompt can react to fans coming and going.
+    window.dispatchEvent(new Event('krikbuzz:session'));
   },
 
   subscribe(listener: () => void) {

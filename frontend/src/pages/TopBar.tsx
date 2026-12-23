@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOptionalLive } from '../context/MatchContext';
+import { SoundToggle } from '../components/SoundToggle';
 
 /** The name of the site, which match this is, whether it is live, and the account. */
 export function TopBar() {
@@ -20,6 +21,7 @@ export function TopBar() {
           </p>
         )}
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+          <SoundToggle />
           {user ? (
             <>
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold text-sky">
@@ -75,7 +77,7 @@ function LiveBadge() {
     >
       {/* The dot beats once for every ball that arrives. */}
       <span key={live ? lastSeq : connection} className={`size-2 shrink-0 rounded-full bg-current ${live ? 'animate-beat' : ''}`} />
-      <span className="truncate max-[339px]:hidden">{wording}</span>
+      <span className="truncate max-[419px]:hidden">{wording}</span>
     </span>
   );
 }
