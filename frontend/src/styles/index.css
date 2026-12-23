@@ -420,9 +420,11 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
+}
+
+/* WebKit has no scrollbar-width: hide its bar with this pseudo-element, kept as a flat rule. */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

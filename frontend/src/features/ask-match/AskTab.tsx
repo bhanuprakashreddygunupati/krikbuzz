@@ -60,7 +60,13 @@ export function AskTab({ conversation, onChange }: Props) {
   return (
     <div className="columns-main">
       <Panel title="Ask about this match" className="panel-tall">
-        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+        <div
+          ref={list.ref}
+          onScroll={list.onScroll}
+          tabIndex={0} // NOSONAR: scroll regions need a tab stop to be keyboard-scrollable; Safari never auto-focuses scrollers (WCAG 2.1.1, axe scrollable-region-focusable)
+          aria-label="Conversation"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
+        >
           {conversation.length === 0 && (
             <p className="max-w-prose pt-1 text-soft">
               Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
