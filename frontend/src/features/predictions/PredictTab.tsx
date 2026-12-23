@@ -7,6 +7,7 @@ import { useMyPredictions } from '../../hooks/queries';
 import { overName, range } from '../../services/format';
 import { battingTeam, openOvers } from '../../services/matchState';
 import type { Match, Prediction } from '../../services/types';
+import { InningsCompare } from '../analysis/InningsCompare';
 import { Leaderboard } from '../leaderboard/Leaderboard';
 import { BucketPicker } from './BucketPicker';
 import { NextOverPrediction } from './NextOverPrediction';
@@ -20,6 +21,9 @@ export function PredictTab() {
     <div className="columns-main">
       <div className="grid min-w-0 content-start gap-3">
         <NextOverPrediction />
+        {/* How both innings have flowed, over by over — read the game, then call the next one. */}
+        <InningsCompare kind="batting" />
+        <InningsCompare kind="bowling" />
         {later.length > 0 && (
           <Panel title="Call later overs now">
             <ol>

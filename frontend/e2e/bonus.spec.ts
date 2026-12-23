@@ -1,36 +1,5 @@
-import { expect, test, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
-
-const ADMIN = { email: 'admin@krikbuzz.live', password: 'admin-pass-1' };
-
-async function adminToken(request: APIRequestContext): Promise<string> {
-  const login = await request.post('/api/auth/login', { data: ADMIN });
-  expect(login.ok()).toBeTruthy();
-  return (await login.json()).token as string;
-}
-
-/** Signs up a fresh fan over the API, verifies both channels and puts them in the app's storage before the first page loads. */
-async function signedInAs(
-  request: APIRequestContext,
-  context: BrowserContext,
-  name: string,
-  mobile: { dialCode: string; mobile: string; country: string } = { dialCode: '+91', mobile: '9876543210', country: 'IN' },
-): Promise<void> {
-  const email = `${name.toLowerCase().replace(/\W+/g, '-')}-${Date.now()}@test.local`;
-  const signup = await request.post('/api/auth/signup', {
-    data: { name, email, password: 'long enough', ...mobile },
-  });
-  expect(signup.ok()).toBeTruthy();
-  const pending = await signup.json();
-  const verify = await request.post('/api/auth/verify', {
-    data: { email, emailCode: pending.delivery.emailCode, mobileCode: pending.delivery.mobileCode },
-  });
-  expect(verify.ok()).toBeTruthy();
-  const session = await verify.json();
-  await context.addInitScript(
-    ([key, value]: [string, string]) => localStorage.setItem(key, value),
-    ['krikbuzz.session', JSON.stringify(session)] as [string, string],
-  );
-}
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { adminToken, signedInAs } from './helpers';
 
 /** The browser listens once, hears one sentence, and hands it over. Both spellings, so the app's pick is always ours. */
 const FAKE_EARS = `

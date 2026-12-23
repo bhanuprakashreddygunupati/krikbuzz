@@ -547,6 +547,12 @@
     height: calc(100vh - 13rem);
     height: calc(100dvh - 13rem);
   }
+
+  /* Chat surfaces sit on the floor of their pane: the newest stays at the bottom even when there are no messages
+     or only a few, and scrolling up then always starts from the same place. */
+  .chat-anchor > :first-child {
+    margin-top: auto;
+  }
   @media (min-width: 640px) {
     .panel-tall {
       height: calc(100vh - 10rem);
