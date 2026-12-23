@@ -41,15 +41,20 @@ test.describe('the animation theme and the bonus features', () => {
     const token = await adminToken(request);
     await page.goto('/matches/demo');
     await expect(page.getByRole('navigation', { name: 'Match' })).toBeVisible();
-    await expect(page.getByText('Live', { exact: true }).first()).toBeVisible();
+    // The badge drops its "connecting" wording once the socket is live — whatever the demo match is up to.
+    await expect(page.getByRole('banner').getByRole('status')).not.toContainText(
+      /Connecting|Catching up|Reconnecting|Offline/,
+    );
 
-    const bowled = await request.post('/api/matches/demo/simulate', {
-      headers: { Authorization: `Bearer ${token}` },
-      data: { outcome: 'SIX' },
-    });
-    expect(bowled.ok()).toBeTruthy();
-
-    await expect(page.getByText('SIX!', { exact: true })).toBeVisible();
+    // The demo bowls on its own every couple of seconds, so keep sending a six until one lands as a live ball.
+    await expect(async () => {
+      const bowled = await request.post('/api/matches/demo/simulate', {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { outcome: 'SIX' },
+      });
+      expect(bowled.ok()).toBeTruthy();
+      await expect(page.getByText('SIX!', { exact: true })).toBeVisible({ timeout: 2500 });
+    }).toPass({ timeout: 30_000 });
   });
 
   test('the fan picks a side and the moods follow it', async ({ page }) => {

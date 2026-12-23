@@ -26,7 +26,7 @@ export function CheerPicker() {
             cheerFor(team === each.id ? null : each.id);
             setTeam(team === each.id ? null : each.id);
           }}
-          className={`h-7 rounded-full border px-3 text-[12px] font-bold transition-colors ${
+          className={`h-9 rounded-full border px-3 text-[12px] font-bold transition-colors ${
             team === each.id
               ? 'border-live bg-live/15 text-live'
               : 'border-line text-soft hover:border-control hover:text-ink'

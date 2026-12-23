@@ -74,8 +74,8 @@ function MyPredictions({ match }: { match: Match }) {
             </tr>
           </thead>
           <tbody>
-            {mine
-              .toSorted((a, b) => b.innings - a.innings || b.over - a.over)
+            {[...mine]
+              .sort((a, b) => b.innings - a.innings || b.over - a.over)
               .map((prediction) => (
                 <tr key={`${prediction.innings}-${prediction.over}`}>
                   <th scope="row" className="w-full">

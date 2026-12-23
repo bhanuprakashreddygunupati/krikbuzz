@@ -39,7 +39,7 @@ export function MatchPage() {
 function MatchCentre({ tab }: { tab: string }) {
   const loaded = useLive((state) => state.match !== null);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex page-min flex-col">
       <TopBar />
       {loaded ? <LoadedMatch tab={tab} /> : <Loading />}
     </div>
@@ -73,7 +73,7 @@ function LoadedMatch({ tab }: { tab: string }) {
   return (
     <>
       <BigEventOverlay />
-      <div className="sticky top-0 z-20 border-b border-line bg-board">
+      <div className="safe-top sticky top-0 z-20 border-b border-line bg-board">
         <div className="flex items-center gap-3 px-3 py-1.5 md:px-6">
           <CheerPicker />
           <div className="ml-auto">

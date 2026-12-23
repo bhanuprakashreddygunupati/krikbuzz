@@ -71,7 +71,7 @@ function Chat() {
   return (
     <Panel title="Fans" className="panel-tall">
       <div className="relative min-h-0 flex-1">
-        <ol ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Messages" className="h-full overflow-y-auto pb-2">
+        <ol ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Messages" className="h-full overflow-y-auto overscroll-contain pb-2">
           {isPending && <li><Notice>Loading the chat…</Notice></li>}
           {error && !messages && (
             <li>

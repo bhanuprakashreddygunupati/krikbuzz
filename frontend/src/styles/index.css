@@ -79,7 +79,25 @@
     cursor: pointer;
   }
   dialog::backdrop {
+    background: rgba(1, 10, 28, 0.8);
     background: color-mix(in srgb, var(--color-ground) 80%, transparent);
+  }
+
+  /* Phones first: no grey tap flashes on buttons, no surprise text inflation, no accidental callouts. */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  button,
+  a,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* anything smaller makes iOS zoom into the field */
   }
 }
 
@@ -319,8 +337,11 @@
     transform: translateX(-120%);
     transition: transform 450ms ease;
   }
-  .cta-primary:hover::after {
-    transform: translateX(120%);
+  /* The shine sweeps under a mouse; a finger just gets the pressed feedback. */
+  @media (hover: hover) {
+    .cta-primary:hover::after {
+      transform: translateX(120%);
+    }
   }
   .cta-primary:active,
   .cta-secondary:active {
@@ -346,10 +367,43 @@
 
   /* A panel with its own scrolling list, as high as the window allows below the scoreboard. */
   .panel-tall {
-    @apply flex h-[calc(100dvh-13rem)] min-h-96 flex-col sm:h-[calc(100dvh-10rem)] md:h-[calc(100dvh-15.5rem)];
+    @apply flex min-h-96 flex-col;
+    height: calc(100vh - 13rem);
+    height: calc(100dvh - 13rem);
+  }
+  @media (min-width: 640px) {
+    .panel-tall {
+      height: calc(100vh - 10rem);
+      height: calc(100dvh - 10rem);
+    }
+  }
+  @media (min-width: 768px) {
+    .panel-tall {
+      height: calc(100vh - 15.5rem);
+      height: calc(100dvh - 15.5rem);
+    }
   }
   .panel-tall > div:last-child {
     @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  /* Notches and home indicators must not sit on top of the bars. */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* A page at least as tall as the window, on browsers with and without dynamic units. */
+  .page-min {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Tab strips and chip rows: finger-friendly scrolling that does not drag the page with it. */
+  .strip {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
   }
 
   .stats {

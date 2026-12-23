@@ -19,7 +19,7 @@ export function HomePage() {
   const matches = home?.matches ?? [];
   const shown = matches.filter((match) => fits(match.status, filter));
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex page-min flex-col">
       <TopBar />
       <main className="flex-1">
       <section className="mx-auto grid max-w-[88rem] items-center gap-8 px-4 py-10 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-14">

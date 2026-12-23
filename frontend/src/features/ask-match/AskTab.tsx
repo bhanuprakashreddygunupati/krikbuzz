@@ -60,7 +60,7 @@ export function AskTab({ conversation, onChange }: Props) {
   return (
     <div className="columns-main">
       <Panel title="Ask about this match" className="panel-tall">
-        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+        <div ref={list.ref} onScroll={list.onScroll} tabIndex={0} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
           {conversation.length === 0 && (
             <p className="max-w-prose pt-1 text-soft">
               Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
@@ -78,7 +78,7 @@ export function AskTab({ conversation, onChange }: Props) {
             ))}
           </div>
         </div>
-        <div role="group" aria-label="Suggested questions" className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
+        <div role="group" aria-label="Suggested questions" className="strip no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
           {SUGGESTIONS.map((question) => (
             <button
               key={question}

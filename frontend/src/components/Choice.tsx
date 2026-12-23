@@ -9,7 +9,7 @@ interface Props<T extends string> {
 /** A row of buttons of which one is active. */
 export function Choice<T extends string>({ label, options, value, onChange }: Props<T>) {
   return (
-    <div role="group" aria-label={label} className="no-scrollbar flex gap-1 overflow-x-auto">
+    <div role="group" aria-label={label} className="strip no-scrollbar flex gap-1 overflow-x-auto">
       {options.map((option) => (
         <button
           key={option.value}
