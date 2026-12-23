@@ -1,4 +1,4 @@
-import { Volume2 } from 'lucide-react';
+import { ArrowDown, Volume2 } from 'lucide-react';
 import { type Dispatch, type SetStateAction, useState } from 'react';
 import { Composer } from '../../components/Composer';
 import { Panel } from '../../components/Panel';
@@ -60,13 +60,14 @@ export function AskTab({ conversation, onChange }: Props) {
   return (
     <div className="columns-main">
       <Panel title="Ask about this match" className="panel-tall">
-        <div
-          ref={list.ref}
-          onScroll={list.onScroll}
-          tabIndex={0} // NOSONAR: scroll regions need a tab stop to be keyboard-scrollable; Safari never auto-focuses scrollers (WCAG 2.1.1, axe scrollable-region-focusable)
-          aria-label="Conversation"
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4"
-        >
+        <div className="relative min-h-0 flex-1">
+          <div
+            ref={list.ref}
+            onScroll={list.onScroll}
+            tabIndex={0} // NOSONAR: scroll regions need a tab stop to be keyboard-scrollable; Safari never auto-focuses scrollers (WCAG 2.1.1, axe scrollable-region-focusable)
+            aria-label="Conversation"
+            className="chat-anchor flex h-full flex-col overflow-y-auto overscroll-contain px-4 pb-4"
+          >
           {conversation.length === 0 && (
             <p className="max-w-prose pt-1 text-soft">
               Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
@@ -83,6 +84,16 @@ export function AskTab({ conversation, onChange }: Props) {
               </div>
             ))}
           </div>
+          </div>
+          {list.unseen && (
+            <button
+              type="button"
+              onClick={() => list.toBottom()}
+              className="absolute bottom-3 left-1/2 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-board bg-ink px-3 font-bold text-ground"
+            >
+              New answers <ArrowDown size={16} aria-hidden />
+            </button>
+          )}
         </div>
         <div role="group" aria-label="Suggested questions" className="strip no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
           {SUGGESTIONS.map((question) => (

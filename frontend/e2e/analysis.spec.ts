@@ -38,6 +38,12 @@ test.describe('match analysis', () => {
     await expect(dialog).not.toBeVisible();
   });
 
+  test('the predict tab shows the over by over graphs to read before calling', async ({ page }) => {
+    await page.goto('/matches/demo/predict');
+    await expect(page.getByRole('img', { name: /Batting comparison, every over of the 2nd innings against the 1st/ })).toBeVisible();
+    await expect(page.getByRole('img', { name: /Bowling comparison, every over of the 2nd innings against the 1st/ })).toBeVisible();
+  });
+
   test('the analysis fits a phone without scrolling sideways', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/matches/demo');

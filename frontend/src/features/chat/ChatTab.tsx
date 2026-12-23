@@ -76,7 +76,7 @@ function Chat() {
           onScroll={list.onScroll}
           tabIndex={0} // NOSONAR: scroll regions need a tab stop to be keyboard-scrollable; Safari never auto-focuses scrollers (WCAG 2.1.1, axe scrollable-region-focusable)
           aria-label="Messages"
-          className="h-full overflow-y-auto overscroll-contain pb-2"
+          className="chat-anchor flex h-full flex-col overflow-y-auto overscroll-contain pb-2"
         >
           {isPending && <li><Notice>Loading the chat…</Notice></li>}
           {error && !messages && (
@@ -98,7 +98,7 @@ function Chat() {
         {list.unseen && (
           <button
             type="button"
-            onClick={list.toBottom}
+            onClick={() => list.toBottom()}
             className="absolute bottom-3 left-1/2 inline-flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-board bg-ink px-3 font-bold text-ground"
           >
             New messages <ArrowDown size={16} aria-hidden />
