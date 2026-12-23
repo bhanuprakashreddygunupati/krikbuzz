@@ -71,11 +71,11 @@ describe('applyBall', () => {
   });
 
   it('replaces the summary of an over it already has, and keeps the rest', () => {
-    const half = { over: 2, bowler: 'P Cummins', runs: 4, wickets: 0, score: 30, wicketsDown: 0, deliveries: ['1'], finished: false };
+    const half = { over: 2, bowler: 'P Cummins', bowlerId: 'aus-11', runs: 4, conceded: 4, wickets: 0, score: 30, wicketsDown: 0, deliveries: ['1'], finished: false };
     const match0 = match({
       lastSeq: 40,
       currentScore: liveScore({ legalBalls: 13, currentOver: { ...half, deliveries: ['1'] } }),
-      innings: [innings({ overSummaries: [{ over: 1, bowler: 'M Starc', runs: 7, wickets: 1, score: 26, wicketsDown: 1, deliveries: ['4', 'W'], finished: true }] })],
+      innings: [innings({ overSummaries: [{ over: 1, bowler: 'M Starc', bowlerId: 'aus-9', runs: 7, conceded: 7, wickets: 1, score: 26, wicketsDown: 1, deliveries: ['4', 'W'], finished: true }] })],
     });
     const full = { ...half, runs: 9, deliveries: ['1', '4'], finished: true };
 
@@ -88,7 +88,7 @@ describe('applyBall', () => {
 
 describe('openOvers', () => {
   it('closes an over with its first delivery, even a wide', () => {
-    const wide = { over: 0, bowler: 'M Starc', runs: 1, wickets: 0, score: 1, wicketsDown: 0, deliveries: ['wd'], finished: false };
+    const wide = { over: 0, bowler: 'M Starc', bowlerId: 'aus-9', runs: 1, conceded: 1, wickets: 0, score: 1, wicketsDown: 0, deliveries: ['wd'], finished: false };
     const match0 = match({
       lastSeq: 40,
       currentScore: liveScore({ legalBalls: 0, currentOver: wide }),

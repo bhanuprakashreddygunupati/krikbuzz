@@ -1,8 +1,12 @@
 /**
- * Match sounds, synthesised with the Web Audio API so the app ships no audio files. Every sound is a tiny recipe of
- * oscillators and noise: a bat crack, a rising cheer, a wicket thud, a review fanfare. Browsers only let audio begin
- * after the fan has touched the page, so the context wakes on the first gesture and then stays ready.
+ * Match sounds, synthesised with the Web Audio API so the app ships no audio files. Big moments get a crowd, not a
+ * party horn: boundaries and reviews raise a roar of voices, and a wicket sounds the way the stands take it — the
+ * cheer dies when the fan's own side loses a batter, and the other team's supporters leap up when it is their wicket.
+ * Browsers only let audio begin after the fan has touched the page, so the context wakes on the first gesture and
+ * then stays ready.
  */
+
+import type { Mood } from './fanMood';
 
 const KEY = 'krikbuzz.sound';
 
@@ -70,16 +74,20 @@ export const sound = {
     return enabled;
   },
 
-  play(name: SoundName): void {
+  /**
+   * Plays one match moment. `mood` is whose side the moment was good for — only wickets care: the fan's own lost
+   * batter drains the cheer away, while the other side's wicket is roared.
+   */
+  play(name: SoundName, mood: Mood = 'neutral'): void {
     if (enabled) {
-      play(name);
+      play(name, mood);
     }
   },
 };
 
 export type SoundName = 'six' | 'four' | 'out' | 'review-won' | 'review-lost' | 'send' | 'pop';
 
-function play(name: SoundName): void {
+function play(name: SoundName, mood: Mood = 'neutral'): void {
   const ctx = wake();
   if (!ctx || !master) {
     return;
@@ -88,28 +96,31 @@ function play(name: SoundName): void {
   switch (name) {
     case 'six':
       crack(ctx, now);
-      cheer(ctx, now, 0.85, 0.42);
-      sweep(ctx, now, 240, 920, 0.5, 'triangle', 0.22);
+      crowd(ctx, now + 0.06, 1, 2, 1.1);
       break;
     case 'four':
       crack(ctx, now);
-      sweep(ctx, now, 190, 540, 0.3, 'triangle', 0.16);
-      cheer(ctx, now, 0.35, 0.22);
+      crowd(ctx, now + 0.06, 0.62, 1.35, 1);
       break;
     case 'out':
       thud(ctx, now);
-      sweep(ctx, now, 320, 80, 0.65, 'sawtooth', 0.18);
-      noise(ctx, now, 0.7, 900, 'lowpass', 0.12, 0.2);
+      if (mood === 'bad') {
+        // The fan's own batter is gone: the cheer dies in the throat.
+        groan(ctx, now + 0.12);
+      } else if (mood === 'good') {
+        // The other side's wicket: their supporters leap.
+        crowd(ctx, now + 0.1, 1, 1.9, 1.08);
+      } else {
+        // Nobody picked a side: one stand groans while the other roars.
+        groan(ctx, now + 0.12);
+        crowd(ctx, now + 0.34, 0.75, 1.7, 1.02);
+      }
       break;
     case 'review-won':
-      note(ctx, now, 392, 0.14, 0.18);
-      note(ctx, now + 0.14, 523, 0.14, 0.18);
-      note(ctx, now + 0.28, 659, 0.3, 0.2);
+      crowd(ctx, now, 0.92, 1.75, 1.14);
       break;
     case 'review-lost':
-      note(ctx, now, 330, 0.16, 0.16);
-      note(ctx, now + 0.16, 262, 0.16, 0.16);
-      note(ctx, now + 0.32, 196, 0.34, 0.18);
+      crowd(ctx, now, 0.8, 1.55, 0.86);
       break;
     case 'send':
       sweep(ctx, now, 620, 880, 0.09, 'sine', 0.2);
@@ -126,9 +137,98 @@ function crack(ctx: AudioContext, now: number): void {
   noise(ctx, now, 0.05, 3200, 'highpass', 0.25, 0.3);
 }
 
-/** The crowd: filtered white noise that swells and fades. */
-function cheer(ctx: AudioContext, now: number, seconds: number, volume: number): void {
-  noise(ctx, now, seconds, 1100, 'bandpass', volume, 1.4);
+/**
+ * The crowd: a rush of filtered noise with voices riding on top. `brightness` walks the roar up for celebration and
+ * down for the rougher groans of a lost review. `strength` is the size of the moment.
+ */
+function crowd(ctx: AudioContext, now: number, strength: number, seconds: number, brightness: number): void {
+  // The roar itself: noise through a band that climbs as the stand finds its voice.
+  const roar = ctx.createBufferSource();
+  roar.buffer = noiseBuffer(ctx, seconds + 0.3);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.setValueAtTime(700 * brightness, now);
+  band.frequency.exponentialRampToValueAtTime(1550 * brightness, now + seconds * 0.4);
+  band.Q.value = 1.1;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.34 * strength, now + 0.1);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+  roar.connect(band).connect(gain).connect(master!);
+  roar.start(now);
+  roar.stop(now + seconds + 0.35);
+
+  // The murmur underneath: the weight of thousands of throats.
+  const murmur = ctx.createBufferSource();
+  murmur.buffer = noiseBuffer(ctx, seconds + 0.3);
+  const body = ctx.createBiquadFilter();
+  body.type = 'lowpass';
+  body.frequency.value = 480;
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, now);
+  bodyGain.gain.exponentialRampToValueAtTime(0.2 * strength, now + 0.14);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+  murmur.connect(body).connect(bodyGain).connect(master!);
+  murmur.start(now);
+  murmur.stop(now + seconds + 0.35);
+
+  // Voices in the crowd: a few rough throats rising with the noise.
+  [233, 277, 311].forEach((pitch, index) => {
+    const voice = ctx.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(pitch * brightness * 0.96, now);
+    voice.frequency.exponentialRampToValueAtTime(pitch * brightness * 1.05, now + seconds * 0.5);
+    const throat = ctx.createBiquadFilter();
+    throat.type = 'lowpass';
+    throat.frequency.value = 950;
+    const voiceGain = ctx.createGain();
+    const start = now + index * 0.05;
+    voiceGain.gain.setValueAtTime(0.0001, start);
+    voiceGain.gain.exponentialRampToValueAtTime(0.05 * strength, start + 0.12);
+    voiceGain.gain.exponentialRampToValueAtTime(0.0001, start + seconds * 0.85);
+    // A little wobble, the way a shouted voice shakes.
+    const wobble = ctx.createOscillator();
+    wobble.frequency.value = 5.5;
+    const wobbleDepth = ctx.createGain();
+    wobbleDepth.gain.value = 9;
+    wobble.connect(wobbleDepth).connect(voice.detune);
+    voice.connect(throat).connect(voiceGain).connect(master!);
+    voice.start(start);
+    voice.stop(start + seconds);
+    wobble.start(start);
+    wobble.stop(start + seconds);
+  });
+}
+
+/** The groan of a stand watching its wicket fall: "awww", sinking. */
+function groan(ctx: AudioContext, now: number): void {
+  const sound = ctx.createBufferSource();
+  sound.buffer = noiseBuffer(ctx, 1.5);
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.setValueAtTime(540, now);
+  band.frequency.exponentialRampToValueAtTime(300, now + 1);
+  band.Q.value = 2.2;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.3, now + 0.18);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+  sound.connect(band).connect(gain).connect(master!);
+  sound.start(now);
+  sound.stop(now + 1.55);
+
+  // One throat in front: the vowel dropping.
+  const voice = ctx.createOscillator();
+  voice.type = 'triangle';
+  voice.frequency.setValueAtTime(285, now);
+  voice.frequency.exponentialRampToValueAtTime(170, now + 0.9);
+  const voiceGain = ctx.createGain();
+  voiceGain.gain.setValueAtTime(0.0001, now);
+  voiceGain.gain.exponentialRampToValueAtTime(0.07, now + 0.15);
+  voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.05);
+  voice.connect(voiceGain).connect(master!);
+  voice.start(now);
+  voice.stop(now + 1.15);
 }
 
 /** The wicket: something heavy hits the ground. */
@@ -168,14 +268,8 @@ function note(ctx: AudioContext, now: number, frequency: number, seconds: number
 
 function noise(ctx: AudioContext, now: number, seconds: number, frequency: number, type: BiquadFilterType,
     volume: number, q: number): void {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
   const source = ctx.createBufferSource();
-  source.buffer = buffer;
+  source.buffer = noiseBuffer(ctx, seconds);
   const filter = ctx.createBiquadFilter();
   filter.type = type;
   filter.frequency.value = frequency;
@@ -186,4 +280,14 @@ function noise(ctx: AudioContext, now: number, seconds: number, frequency: numbe
   source.connect(filter).connect(gain).connect(master!);
   source.start(now);
   source.stop(now + seconds + 0.05);
+}
+
+function noiseBuffer(ctx: AudioContext, seconds: number): AudioBuffer {
+  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
 }
