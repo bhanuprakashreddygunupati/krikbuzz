@@ -588,6 +588,143 @@
   .stats tbody th {
     @apply h-10 border-t border-line px-2 py-1.5 text-right text-[15px] font-normal text-ink first:pl-4 first:text-left last:pr-4;
   }
+
+  /* ---- Stadium lights and bigger moments -------------------------------- */
+
+  /* Floodlight beams sweep slowly across the hero artwork. */
+  .hero-beams {
+    @apply pointer-events-none absolute inset-0 overflow-hidden;
+  }
+  .hero-beams span {
+    position: absolute;
+    top: -45%;
+    height: 190%;
+    width: 32%;
+    transform: rotate(14deg);
+    background: linear-gradient(105deg, transparent, color-mix(in srgb, var(--color-sky) 15%, transparent), transparent);
+    filter: blur(7px);
+    animation: beam-sweep 11s ease-in-out infinite alternate;
+  }
+  .hero-beams span:first-child {
+    left: 6%;
+  }
+  .hero-beams span:nth-child(2) {
+    right: 2%;
+    width: 22%;
+    animation-duration: 15s;
+    animation-delay: -6s;
+  }
+  @keyframes beam-sweep {
+    from {
+      transform: translateX(-26%) rotate(14deg);
+      opacity: 0.5;
+    }
+    to {
+      transform: translateX(48%) rotate(14deg);
+      opacity: 0.95;
+    }
+  }
+
+  /* The ghost score: a huge pale scoreline under the hero furniture. */
+  .hero-ghost {
+    position: absolute;
+    right: -1%;
+    bottom: 16%;
+    font-size: clamp(5rem, 15vw, 11rem);
+    font-weight: 800;
+    font-stretch: 118%;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    color: color-mix(in srgb, var(--color-ink) 7%, transparent);
+    user-select: none;
+  }
+
+  /* The stage itself breathes with a royal glow. */
+  .hero-stage {
+    animation:
+      hero-drift 16s ease-in-out infinite alternate,
+      stage-breathe 7s ease-in-out infinite;
+  }
+  @keyframes stage-breathe {
+    0%,
+    100% {
+      box-shadow: 0 40px 90px -30px color-mix(in srgb, var(--color-royal) 75%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 48px 112px -28px color-mix(in srgb, var(--color-royal) 95%, transparent),
+        0 0 70px -18px color-mix(in srgb, var(--color-sky) 30%, transparent);
+    }
+  }
+
+  /* Hero headlines sit deep in the scene. */
+  .display-xl {
+    text-shadow: 0 26px 64px rgba(0, 8, 30, 0.6);
+  }
+
+  /* A light runs along the bottom edge of the sticky score band. */
+  .score-strip {
+    position: relative;
+  }
+  .score-strip::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 4%,
+      color-mix(in srgb, var(--color-sky) 55%, transparent) 27%,
+      color-mix(in srgb, var(--color-live) 80%, transparent) 50%,
+      color-mix(in srgb, var(--color-sky) 55%, transparent) 73%,
+      transparent 96%
+    );
+    background-size: 200% 100%;
+    animation: strip-sweep 9s linear infinite alternate;
+    opacity: 0.8;
+  }
+  @keyframes strip-sweep {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: 100% 0;
+    }
+  }
+
+  /* The active tab breathes in its green pill. */
+  .tab-link[aria-current] {
+    animation: tab-breathe 3.6s ease-in-out infinite;
+  }
+  @keyframes tab-breathe {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-live) 28%, transparent) inset,
+        0 0 18px -6px color-mix(in srgb, var(--color-live) 45%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-live) 58%, transparent) inset,
+        0 0 28px -4px color-mix(in srgb, var(--color-live) 68%, transparent);
+    }
+  }
+
+  /* The big-moment curtain gets spinning light rays behind the word. */
+  .event-curtain::after {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    background: repeating-conic-gradient(from 0deg at 50% 42%, currentColor 0deg 2.2deg, transparent 2.2deg 24deg);
+    opacity: 0.12;
+    mix-blend-mode: screen;
+    animation: rays-turn 16s linear infinite;
+  }
+  @keyframes rays-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 @utility no-scrollbar {

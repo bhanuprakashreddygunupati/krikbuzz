@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLive } from '../context/MatchContext';
 import { ballMood, myTeam, type BigKind, type Mood } from '../services/fanMood';
+import { sound } from '../services/sound';
 import type { Ball } from '../services/types';
 
 export interface BigEvent {
@@ -14,15 +15,15 @@ export interface BigEvent {
 const WORDS: Record<Exclude<BigKind, 'ball'>, [string, string]> = {
   six: ['SIX!', 'into the crowd'],
   four: ['FOUR!', 'races to the rope'],
-  double: ['TWO!', 'hustled through'],
   out: ['OUT!', 'gone'],
   'review-won': ['REVIEW WON', 'the decision is overturned'],
   'review-lost': ['REVIEW LOST', 'the decision stands'],
 };
 
 /**
- * The big-screen moment: a six, four, two, wicket or review lands and the whole page reacts. How it feels depends on
- * which side this fan is cheering for — their team's joy is another country's groan.
+ * The big-screen moment: a six, four, wicket or review lands and the whole page reacts, with its own sound. Twos,
+ * threes and quieter cricket stay quiet — only the roars get the stage. How it feels depends on which side this fan
+ * is cheering for — their team's joy is another country's groan.
  */
 export function BigEventOverlay() {
   const balls = useLive((state) => state.balls);
@@ -46,6 +47,7 @@ export function BigEventOverlay() {
     if (kind === 'ball') {
       return;
     }
+    sound.play(kind);
     const teamName = team ? (match?.teams.find((each) => each.id === team)?.name ?? '') : '';
     setEvent({ key: latest.seq, kind, mood, team, teamName });
     const timer = setTimeout(() => setEvent(null), kind === 'out' || kind.startsWith('review') ? 3200 : 2500);

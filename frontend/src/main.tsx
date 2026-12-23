@@ -1,7 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { unlockSounds } from './services/sound';
 import './styles/index.css';
+
+// Browsers only allow audio after the first gesture; arm the match sounds while we wait for one.
+unlockSounds();
 
 // A safety net for older mobile browsers (Safari before 15.4) that predate Array.prototype.at.
 if (!Array.prototype.at) {

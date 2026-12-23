@@ -1,7 +1,7 @@
 import { session } from './session';
 import type {
-  Answer, Ball, Bucket, ChatMessage, CommentaryLine, HomeFeed, InningsSummary, LeaderboardData, Match, MatchSummary, Outcome,
-  OverRef, Prediction, Session,
+  Answer, AuthOutcome, Ball, Bucket, ChatMessage, CommentaryLine, HomeFeed, InningsSummary, LeaderboardData, Match,
+  MatchSummary, Outcome, OverRef, Prediction,
 } from './types';
 
 export class ApiError extends Error {
@@ -64,9 +64,12 @@ async function json<T>(path: string, body?: unknown): Promise<T> {
 const match = (id: string) => `/api/matches/${encodeURIComponent(id)}`;
 
 export const api = {
-  signUp: (name: string, email: string, password: string) =>
-    json<Session>('/api/auth/signup', { name, email, password }),
-  logIn: (email: string, password: string) => json<Session>('/api/auth/login', { email, password }),
+  signUp: (details: { name: string; email: string; password: string; dialCode: string; mobile: string; country: string }) =>
+    json<AuthOutcome>('/api/auth/signup', details),
+  logIn: (email: string, password: string) => json<AuthOutcome>('/api/auth/login', { email, password }),
+  verify: (email: string, emailCode: string, mobileCode: string) =>
+    json<AuthOutcome>('/api/auth/verify', { email, emailCode, mobileCode }),
+  resend: (email: string) => json<AuthOutcome>('/api/auth/resend', { email }),
 
   matches: async () => (await json<{ matches: MatchSummary[] }>('/api/matches')).matches,
   home: () => json<HomeFeed>('/api/home'),

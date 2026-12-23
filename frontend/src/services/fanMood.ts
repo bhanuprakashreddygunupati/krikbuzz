@@ -1,3 +1,4 @@
+import { session } from './session';
 import type { Ball, BallReview, Match } from './types';
 
 /** How an event feels to this fan: celebration, commiseration, or just good cricket. */
@@ -6,15 +7,16 @@ export type Mood = 'good' | 'bad' | 'neutral';
 const STORED_TEAM = 'krikbuzz.myTeam';
 
 /**
- * Which team this fan is cheering for: the one they picked, or the team of the country they are watching from
- * (from their timezone), as long as that country has a side in this match.
+ * Which team this fan is cheering for: the one they picked, then the team of their home country (from their account's
+ * mobile number, or failing that their timezone), as long as that country has a side in this match.
  */
 export function myTeam(match: Match | null): string | null {
   const picked = localStorage.getItem(STORED_TEAM);
   if (picked && match?.teams.some((team) => team.id === picked)) {
     return picked;
   }
-  const fromHome = teamOfCountry(guessCountry());
+  const home = session.get()?.user.country ?? guessCountry();
+  const fromHome = teamOfCountry(home);
   return match?.teams.some((team) => team.id === fromHome) ? fromHome : null;
 }
 
@@ -46,7 +48,8 @@ export function countryOf(teamId: string): string | null {
   return TEAM_COUNTRIES[teamId] ?? null;
 }
 
-function teamOfCountry(country: string | null): string | null {
+/** The team of a country, when this match has one. */
+export function teamOfCountry(country: string | null): string | null {
   return country ? COUNTRY_TEAMS[country] ?? null : null;
 }
 
@@ -71,9 +74,6 @@ export function ballMood(ball: Ball, mine: string | null): { kind: BigKind; mood
   if (ball.batRuns === 4) {
     return { kind: 'four', mood: moodFor(mine, ball.score.battingTeamId), team: ball.score.battingTeamId };
   }
-  if (ball.batRuns === 2) {
-    return { kind: 'double', mood: moodFor(mine, ball.score.battingTeamId), team: ball.score.battingTeamId };
-  }
   return { kind: 'ball', mood: 'neutral', team: null };
 }
 
@@ -85,7 +85,7 @@ export function reviewMood(review: BallReview, mine: string | null): { kind: Big
   return { kind: won ? 'review-won' : 'review-lost', mood, team: review.teamId };
 }
 
-export type BigKind = 'six' | 'four' | 'double' | 'out' | 'review-won' | 'review-lost' | 'ball';
+export type BigKind = 'six' | 'four' | 'out' | 'review-won' | 'review-lost' | 'ball';
 
 const COUNTRY_TEAMS: Record<string, string> = {
   IN: 'ind',

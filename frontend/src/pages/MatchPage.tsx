@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { AlertsToggle } from '../components/AlertsToggle';
 import { BigEventOverlay } from '../components/EventOverlay';
 import { CheerPicker } from '../components/CheerPicker';
+import { SupportPrompt } from '../components/SupportPrompt';
 import { Button } from '../components/Button';
 import { MatchProvider, useLive, useMatch } from '../context/MatchContext';
 import { useToast } from '../context/ToastContext';
@@ -73,6 +74,7 @@ function LoadedMatch({ tab }: { tab: string }) {
   return (
     <>
       <BigEventOverlay />
+      <SupportPrompt />
       <div className="score-strip safe-top sticky top-0 z-20">
         <div className="flex items-center gap-3 px-3 py-1.5 md:px-6">
           <CheerPicker />

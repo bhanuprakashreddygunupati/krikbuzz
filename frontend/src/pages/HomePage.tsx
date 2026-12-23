@@ -142,9 +142,19 @@ function fits(status: MatchStatus, filter: Filter): boolean {
 
 /** The artwork stage of the sample hero, with the featured match floating on it. */
 function HeroStage({ featured }: { featured?: MatchSummary }) {
+  const scored = featured?.teams.find((team) => team.runs !== null);
   return (
     <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-bowl border border-line shadow-[0_40px_90px_-30px_color-mix(in_srgb,var(--color-royal)_75%,transparent)]">
       <img src={heroArt} alt="" className="hero-art" />
+      <div className="hero-beams" aria-hidden="true">
+        <span />
+        <span />
+      </div>
+      {scored && (
+        <p className="hero-ghost" aria-hidden="true">
+          {scored.runs}/{scored.wickets}
+        </p>
+      )}
       {featured && (
         <Link
           to={`/matches/${featured.id}`}

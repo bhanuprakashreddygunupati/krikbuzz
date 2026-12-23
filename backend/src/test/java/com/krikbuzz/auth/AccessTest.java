@@ -39,22 +39,28 @@ class AccessTest extends IntegrationTest {
     @Test
     @DisplayName("nobody can sign up as an admin")
     void signUpAlwaysCreatesAFan() {
-        ResponseEntity<JsonNode> response = post("/api/auth/signup", null, Map.of("name", "Mallory",
-                "email", UUID.randomUUID() + "@test.local", "password", "long enough", "role", "ADMIN"));
+        String email = UUID.randomUUID() + "@test.local";
+        ResponseEntity<JsonNode> created = post("/api/auth/signup", null, Map.of("name", "Mallory",
+                "email", email, "password", "long enough", "role", "ADMIN",
+                "dialCode", "+91", "mobile", "9876543210", "country", "IN"));
+        JsonNode delivery = created.getBody().get("delivery");
+        String token = post("/api/auth/verify", null, Map.of("email", email,
+                "emailCode", delivery.get("emailCode").asText(),
+                "mobileCode", delivery.get("mobileCode").asText())).getBody().get("token").asText();
 
-        assertThat(response.getBody().at("/user/role").asText()).isEqualTo("FAN");
-        assertThat(post(matchPath + "/simulate", response.getBody().get("token").asText(), null)
-                .getStatusCode().value()).isEqualTo(403);
+        assertThat(created.getBody().at("/user/role").asText()).isEqualTo("FAN");
+        assertThat(post(matchPath + "/simulate", token, null).getStatusCode().value()).isEqualTo(403);
     }
 
     @Test
     void sameAddressCannotSignUpTwice() {
         String email = UUID.randomUUID() + "@test.local";
-        Map<String, String> account = Map.of("name", "Ravi", "email", email, "password", "long enough");
+        Map<String, String> account = new java.util.HashMap<>(Map.of("name", "Ravi", "email", email,
+                "password", "long enough", "dialCode", "+91", "mobile", "9876543210", "country", "IN"));
         assertThat(post("/api/auth/signup", null, account).getStatusCode().value()).isEqualTo(201);
 
-        ResponseEntity<JsonNode> again = post("/api/auth/signup", null,
-                Map.of("name", "Ravi", "email", email.toUpperCase(), "password", "long enough"));
+        account.put("email", email.toUpperCase());
+        ResponseEntity<JsonNode> again = post("/api/auth/signup", null, account);
 
         assertThat(again.getStatusCode().value()).isEqualTo(409);
         assertThat(again.getBody().get("error").asText()).isEqualTo("EMAIL_TAKEN");
@@ -65,13 +71,13 @@ class AccessTest extends IntegrationTest {
         JsonNode body = post("/api/auth/signup", null, Map.of("name", " ", "email", "nope", "password", "short"))
                 .getBody();
         assertThat(body.get("fields").properties()).extracting(Map.Entry::getKey)
-                .containsExactlyInAnyOrder("name", "email", "password");
+                .containsExactlyInAnyOrder("name", "email", "password", "dialCode", "mobile", "country");
     }
 
     @Test
     void wrongPasswordsAreRefusedAndThenSlowedDown() {
         String email = UUID.randomUUID() + "@test.local";
-        post("/api/auth/signup", null, Map.of("name", "Ravi", "email", email, "password", "long enough"));
+        signUp(email);
         Map<String, String> wrong = Map.of("email", email, "password", "guess");
         for (int i = 0; i < 10; i++) {
             assertThat(post("/api/auth/login", null, wrong).getStatusCode().value()).isEqualTo(401);

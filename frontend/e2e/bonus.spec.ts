@@ -8,13 +8,24 @@ async function adminToken(request: APIRequestContext): Promise<string> {
   return (await login.json()).token as string;
 }
 
-/** Signs up a fresh fan over the API and puts them in the app's storage before the first page loads. */
-async function signedInAs(request: APIRequestContext, context: BrowserContext, name: string): Promise<void> {
+/** Signs up a fresh fan over the API, verifies both channels and puts them in the app's storage before the first page loads. */
+async function signedInAs(
+  request: APIRequestContext,
+  context: BrowserContext,
+  name: string,
+  mobile: { dialCode: string; mobile: string; country: string } = { dialCode: '+91', mobile: '9876543210', country: 'IN' },
+): Promise<void> {
+  const email = `${name.toLowerCase().replace(/\W+/g, '-')}-${Date.now()}@test.local`;
   const signup = await request.post('/api/auth/signup', {
-    data: { name, email: `${name.toLowerCase()}-${Date.now()}@test.local`, password: 'long enough' },
+    data: { name, email, password: 'long enough', ...mobile },
   });
   expect(signup.ok()).toBeTruthy();
-  const session = await signup.json();
+  const pending = await signup.json();
+  const verify = await request.post('/api/auth/verify', {
+    data: { email, emailCode: pending.delivery.emailCode, mobileCode: pending.delivery.mobileCode },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const session = await verify.json();
   await context.addInitScript(
     ([key, value]: [string, string]) => localStorage.setItem(key, value),
     ['krikbuzz.session', JSON.stringify(session)] as [string, string],
@@ -101,5 +112,54 @@ test.describe('the animation theme and the bonus features', () => {
     await bell.click();
 
     await expect(page.getByRole('button', { name: 'Alerts on' })).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+test.describe('sounds, sign-up and who you cheer for', () => {
+  test('a new fan verifies email and mobile before getting in', async ({ page }) => {
+    await page.goto('/matches/demo/fans');
+    await page.getByPlaceholder('Message other fans').fill('Hello from the test');
+    await page.getByRole('button', { name: 'Send message' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/Create your account/)).toBeVisible();
+    const email = `fan-${Date.now()}@test.local`;
+    await dialog.getByLabel('Name').fill('Test Fan');
+    await dialog.getByLabel('Email').fill(email);
+    await dialog.getByLabel('Password').fill('long enough');
+    await dialog.getByLabel('Mobile number', { exact: true }).fill('98765 43210');
+
+    await dialog.getByRole('button', { name: 'Create account' }).click();
+
+    await expect(dialog.getByText(/Check your messages/)).toBeVisible();
+    const codes = await dialog.getByTestId('demo-delivery').locator('span.tabular-nums').allTextContents();
+    expect(codes).toHaveLength(2);
+    await dialog.getByLabel('Code from your email').fill(codes[0]!);
+    await dialog.getByLabel('Code from your mobile').fill(codes[1]!);
+    await dialog.getByRole('button', { name: 'Verify and continue' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  });
+
+  test('a fan far from home picks their country when the match is not theirs', async ({ page, request, context }) => {
+    await signedInAs(request, context, 'Far Fan', { dialCode: '+1', mobile: '2025550123', country: 'US' });
+    await page.goto('/matches/demo');
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText(/Who are you supporting today/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Australia' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('button', { name: 'AUS' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('the match sounds can be muted', async ({ page }) => {
+    await page.goto('/');
+
+    const toggle = page.getByRole('button', { name: 'Turn match sounds off' });
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(page.getByRole('button', { name: 'Turn match sounds on' })).toHaveAttribute('aria-pressed', 'false');
   });
 });

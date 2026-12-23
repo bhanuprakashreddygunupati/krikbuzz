@@ -77,8 +77,13 @@ class MultipleServersTest {
         }
 
         private String signUp() {
-            return post("/api/auth/signup", null, Map.of("name", "Asha", "email", UUID.randomUUID() + "@test.local",
-                    "password", "correct horse")).getBody().get("token").asText();
+            String email = UUID.randomUUID() + "@test.local";
+            JsonNode created = post("/api/auth/signup", null, Map.of("name", "Asha", "email", email,
+                    "password", "correct horse", "dialCode", "+91", "mobile", "9876543210", "country", "IN")).getBody();
+            JsonNode delivery = created.get("delivery");
+            return post("/api/auth/verify", null, Map.of("email", email,
+                    "emailCode", delivery.get("emailCode").asText(),
+                    "mobileCode", delivery.get("mobileCode").asText())).getBody().get("token").asText();
         }
     }
 
