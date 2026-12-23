@@ -78,6 +78,9 @@
   body {
     @apply bg-ground font-sans text-[15px]/[1.45] text-ink antialiased;
     font-synthesis: none;
+    /* Nothing on this site is ever allowed to scroll sideways: clip stray width instead of letting it scroll.
+       `clip` (not hidden) keeps the sticky top bar working. */
+    overflow-x: clip;
     /* Stadium light: soft royal washes and a whisper of grain behind everything. */
     background-image:
       radial-gradient(85% 55% at 88% -12%, color-mix(in srgb, var(--color-royal) 32%, transparent), transparent 62%),
@@ -105,6 +108,7 @@
   /* Phones first: no grey tap flashes on buttons, no surprise text inflation, no accidental callouts. */
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
   button,
   a,

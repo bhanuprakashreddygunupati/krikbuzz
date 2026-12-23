@@ -47,7 +47,7 @@ export function BigEventOverlay() {
     if (kind === 'ball') {
       return;
     }
-    sound.play(kind);
+    sound.play(kind, mood);
     const teamName = team ? (match?.teams.find((each) => each.id === team)?.name ?? '') : '';
     setEvent({ key: latest.seq, kind, mood, team, teamName });
     const timer = setTimeout(() => setEvent(null), kind === 'out' || kind.startsWith('review') ? 3200 : 2500);

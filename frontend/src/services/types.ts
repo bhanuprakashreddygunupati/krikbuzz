@@ -72,7 +72,11 @@ export interface OverSummary {
   /** Zero-based, like every `over` in the API. */
   over: number;
   bowler: string;
+  bowlerId: string;
+  /** Team runs in the over, extras included. */
   runs: number;
+  /** Runs charged to the bowler — byes and leg byes are not theirs. */
+  conceded: number;
   wickets: number;
   /** Total after this over. */
   score: number;

@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { MatchProvider, useLive, useMatch } from '../context/MatchContext';
 import { useToast } from '../context/ToastContext';
 import { AskTab, type Exchange } from '../features/ask-match/AskTab';
+import { MatchAnalysis } from '../features/analysis/InningsCompare';
 import { ChatTab } from '../features/chat/ChatTab';
 import { CommentaryTab } from '../features/commentary/CommentaryTab';
 import { LiveCommentary } from '../features/commentary/LiveCommentary';
@@ -103,18 +104,21 @@ function LoadedMatch({ tab }: { tab: string }) {
 /** Two columns side by side. On phones they become one, in the order that matters while a ball is being bowled. */
 function Overview() {
   return (
-    <div className="columns-main max-md:flex max-md:flex-col">
-      <div className="grid min-w-0 content-start gap-3 max-md:contents">
-        <AtTheCrease />
-        <RecentBalls />
-        <LiveCommentary className="max-md:order-1" />
+    <>
+      <div className="columns-main max-md:flex max-md:flex-col">
+        <div className="grid min-w-0 content-start gap-3 max-md:contents">
+          <AtTheCrease />
+          <RecentBalls />
+          <LiveCommentary className="max-md:order-1" />
+        </div>
+        <div className="column-side max-md:contents">
+          <NextOverPrediction />
+          <RunsPerOver className="max-md:order-2" />
+          <Leaderboard top={5} className="max-md:order-2" />
+        </div>
       </div>
-      <div className="column-side max-md:contents">
-        <NextOverPrediction />
-        <RunsPerOver className="max-md:order-2" />
-        <Leaderboard top={5} className="max-md:order-2" />
-      </div>
-    </div>
+      <MatchAnalysis />
+    </>
   );
 }
 
