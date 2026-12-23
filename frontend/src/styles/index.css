@@ -68,6 +68,9 @@
     @apply bg-ground font-sans text-[15px]/[1.45] text-ink antialiased;
     font-synthesis: none;
   }
+  ::selection {
+    background: color-mix(in srgb, var(--color-live) 35%, transparent);
+  }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-live;
   }
@@ -180,6 +183,7 @@
   /* Card grid of the sample home screens. */
   .card {
     @apply rounded-board border border-line bg-panel;
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 4%, transparent) inset;
   }
   .card-hover {
     @apply transition-colors hover:border-control hover:bg-raised;

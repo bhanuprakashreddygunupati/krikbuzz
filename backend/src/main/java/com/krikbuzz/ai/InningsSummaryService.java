@@ -55,10 +55,10 @@ public class InningsSummaryService {
         this.afterBall = afterBall;
     }
 
-    public record SummaryView(int innings, String text, Source status) {
+    public record SummaryView(int innings, String text, List<String> highlights, Source status) {
 
         static SummaryView of(InningsSummary summary) {
-            return new SummaryView(summary.innings(), summary.text(), summary.status());
+            return new SummaryView(summary.innings(), summary.text(), summary.highlights(), summary.status());
         }
     }
 
@@ -104,7 +104,8 @@ public class InningsSummaryService {
     private void publish(Match match, Innings innings, String text, Source source) {
         InningsSummary summary = new InningsSummary(
                 InningsSummary.idOf(match.getId(), match.getCycle(), innings.getNumber()),
-                match.getId(), match.getCycle(), innings.getNumber(), text, source, clock.instant());
+                match.getId(), match.getCycle(), innings.getNumber(), text, highlights(match, innings), source,
+                clock.instant());
         try {
             summaries.insert(summary);
         } catch (DuplicateKeyException e) {
@@ -114,8 +115,13 @@ public class InningsSummaryService {
                 new SummaryNotice("innings-summary", match.getCycle(), SummaryView.of(summary)));
     }
 
+    /** The three points of the innings: the total, the top scorer and the best bowler, in that order of fallbacks. */
+    static List<String> highlights(Match match, Innings innings) {
+        return facts(match, innings).stream().distinct().limit(3).toList();
+    }
+
     private static String builtIn(Match match, Innings innings) {
-        return facts(match, innings).stream().map(fact -> fact + ".").collect(Collectors.joining(" "));
+        return highlights(match, innings).stream().map(fact -> fact + ".").collect(Collectors.joining(" "));
     }
 
     private static List<String> facts(Match match, Innings innings) {

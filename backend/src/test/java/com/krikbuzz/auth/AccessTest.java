@@ -89,7 +89,8 @@ class AccessTest extends IntegrationTest {
 
     @Test
     void watchingNeedsNoAccount() {
-        assertThat(get("/api/health", null).getBody().get("status").asText()).isEqualTo("UP");
+        assertThat(get("/api/health", null).getBody().get("status").asText()).isEqualTo("ok");
+        assertThat(get("/api/health/details", null).getBody().get("mongo").asText()).isEqualTo("UP");
         assertThat(get("/api/matches", null).getBody().get("matches")).isNotEmpty();
         assertThat(get(matchPath, null).getBody().get("lastSeq").asLong()).isZero();
         assertThat(get("/api/matches/unknown/balls", null).getStatusCode().value()).isEqualTo(404);

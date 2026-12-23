@@ -110,10 +110,11 @@ message per ball — handy for tests and non-browser clients.
 
 ### REST
 
-`GET /api/health` · `POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/matches` · and under
-`/api/matches/{id}`: `GET` (snapshot), `GET balls?since=`, `GET commentary?since=`, `GET summaries`,
-`GET chat?limit=`, `GET leaderboard`, `GET predictions/me`, `POST predictions`, `POST chat`, `POST ask`,
-`POST simulate` (admin only). Errors are `{status, error, message, fields?, retryAfterMs?}`.
+`GET /api/health` (answers `{"status":"ok"}`; component checks at `GET /api/health/details`) ·
+`POST /api/auth/signup` · `POST /api/auth/login` · `GET /api/matches` · and under
+`/api/matches/{id}`: `GET` (snapshot), `GET balls?since=`, `GET commentary?since=`, `GET summaries`
+(each with three highlights), `GET chat?limit=`, `GET leaderboard`, `GET predictions/me`, `POST predictions`,
+`POST chat`, `POST ask`, `POST simulate` (admin only). Errors are `{status, error, message, fields?, retryAfterMs?}`.
 
 ## Running it
 
