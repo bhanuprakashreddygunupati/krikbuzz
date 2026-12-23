@@ -48,7 +48,7 @@ const FAKE_EARS = `
 `;
 
 test.describe('the animation theme and the bonus features', () => {
-  test('a big six lights the screen up', async ({ page, request }) => {
+  test('a big six sends the ball into the crowd and lands its number', async ({ page, request }) => {
     const token = await adminToken(request);
     await page.goto('/matches/demo');
     await expect(page.getByRole('navigation', { name: 'Match' })).toBeVisible();
@@ -64,7 +64,71 @@ test.describe('the animation theme and the bonus features', () => {
         data: { outcome: 'SIX' },
       });
       expect(bowled.ok()).toBeTruthy();
-      await expect(page.getByText('SIX!', { exact: true })).toBeVisible({ timeout: 2500 });
+      const curtain = page.getByTestId('event-curtain');
+      await expect(curtain).toBeVisible({ timeout: 2500 });
+      // The number arrives after the stadium scene, and it is the number itself, not a word.
+      await expect(curtain.getByTestId('boundary-number')).toHaveText('6', { timeout: 2500 });
+      await expect(curtain.getByText('into the crowd')).toBeVisible();
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('a four races to the rope and lands its number', async ({ page, request }) => {
+    const token = await adminToken(request);
+    await page.goto('/matches/demo');
+    await expect(page.getByRole('banner').getByRole('status')).not.toContainText(
+      /Connecting|Catching up|Reconnecting|Offline/,
+    );
+
+    await expect(async () => {
+      const bowled = await request.post('/api/matches/demo/simulate', {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { outcome: 'FOUR' },
+      });
+      expect(bowled.ok()).toBeTruthy();
+      const curtain = page.getByTestId('event-curtain');
+      await expect(curtain).toBeVisible({ timeout: 2500 });
+      await expect(curtain.getByTestId('boundary-number')).toHaveText('4', { timeout: 2500 });
+      await expect(curtain.getByText('races to the rope')).toBeVisible();
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('a lost review shows the umpire with the decision standing below', async ({ page, request }) => {
+    const token = await adminToken(request);
+    await page.goto('/matches/demo');
+    await expect(page.getByRole('banner').getByRole('status')).not.toContainText(
+      /Connecting|Catching up|Reconnecting|Offline/,
+    );
+
+    await expect(async () => {
+      const bowled = await request.post('/api/matches/demo/simulate', {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { outcome: 'REVIEW_LOST' },
+      });
+      expect(bowled.ok()).toBeTruthy();
+      const curtain = page.getByTestId('event-curtain');
+      await expect(curtain).toBeVisible({ timeout: 2500 });
+      await expect(curtain.getByTestId('review-word')).toHaveText('Review lost');
+      await expect(curtain.getByText('the decision stands')).toBeVisible();
+    }).toPass({ timeout: 30_000 });
+  });
+
+  test('a won review shows the umpire with the decision overturned below', async ({ page, request }) => {
+    const token = await adminToken(request);
+    await page.goto('/matches/demo');
+    await expect(page.getByRole('banner').getByRole('status')).not.toContainText(
+      /Connecting|Catching up|Reconnecting|Offline/,
+    );
+
+    await expect(async () => {
+      const bowled = await request.post('/api/matches/demo/simulate', {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { outcome: 'REVIEW_WON' },
+      });
+      expect(bowled.ok()).toBeTruthy();
+      const curtain = page.getByTestId('event-curtain');
+      await expect(curtain).toBeVisible({ timeout: 2500 });
+      await expect(curtain.getByTestId('review-word')).toHaveText('Review won');
+      await expect(curtain.getByText('the decision is overturned')).toBeVisible();
     }).toPass({ timeout: 30_000 });
   });
 

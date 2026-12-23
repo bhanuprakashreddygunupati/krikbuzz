@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Panel } from '../../components/Panel';
 import { useMatch } from '../../context/MatchContext';
 import { chartMax, lineGeometry, overStats } from '../../services/analysis';
 import { currentInnings, teamOf } from '../../services/matchState';
+import { InningsDetail } from './InningsDetail';
 import { MatchPie } from './MatchPie';
 
 const WIDTH = 640;
@@ -22,10 +24,12 @@ interface OverSeries {
 
 /**
  * The two innings of the match, over by over: how the runs flowed with the bat, and how each attack answered with the
- * ball. The 2nd innings is drawn against the 1st so the audience can see where the chase is racing or dragging.
+ * ball. The 2nd innings is drawn against the 1st so the audience can see where the chase is racing or dragging — and
+ * either graph opens the innings in detail when tapped.
  */
 export function InningsCompare({ kind }: { kind: 'batting' | 'bowling' }) {
   const match = useMatch();
+  const [detail, setDetail] = useState(false);
   const second = match.innings.length > 1 ? currentInnings(match) : null;
   const first = match.innings[0] ?? null;
 
@@ -62,7 +66,12 @@ export function InningsCompare({ kind }: { kind: 'batting' | 'bowling' }) {
         </span>
       }
     >
-      <div className="px-4 pt-2 pb-3">
+      <button
+        type="button"
+        onClick={() => setDetail(true)}
+        aria-label={`Open the innings in detail: ${kind === 'batting' ? 'batting' : 'bowling'}, every over of the 2nd innings against the 1st.`}
+        className="block w-full rounded-board px-4 pt-2 pb-3 text-left hover:bg-raised/40 focus-visible:outline-2 focus-visible:outline-live"
+      >
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="w-full"
@@ -108,7 +117,7 @@ export function InningsCompare({ kind }: { kind: 'batting' | 'bowling' }) {
             );
           })}
         </svg>
-        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-soft">
+        <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-soft">
           {series.map((entry) => (
             <span key={entry.label} className="inline-flex items-center gap-1.5">
               <span className="size-2.5 rounded-full" style={{ background: entry.color }} />
@@ -121,11 +130,15 @@ export function InningsCompare({ kind }: { kind: 'batting' | 'bowling' }) {
               Wicket
             </span>
           )}
-        </p>
+        </span>
         {second === null && (
-          <p className="mt-2 text-sm text-soft">The 2nd innings joins this graph when the chase starts.</p>
+          <span className="mt-2 block text-sm text-soft">The 2nd innings joins this graph when the chase starts.</span>
         )}
-      </div>
+        <span className="mt-2 block text-sm font-bold text-sky">
+          See both innings in detail <span className="font-normal" aria-hidden>→</span>
+        </span>
+      </button>
+      {detail && <InningsDetail onClose={() => setDetail(false)} />}
     </Panel>
   );
 }

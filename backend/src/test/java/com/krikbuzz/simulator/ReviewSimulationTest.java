@@ -93,4 +93,24 @@ class ReviewSimulationTest {
         assertThat(with(0.01, 0.1).reviewed(innings, Delivery.wide("ind-11", 0)).review()).isNull();
         assertThat(with(0.01, 0.1).reviewed(innings, Delivery.runs("ind-11", 4)).review()).isNull();
     }
+
+    @Test
+    void anAdminCanForceAReviewThatIsOverturned() {
+        Delivery delivery = with().next(match, Outcome.REVIEW_WON);
+
+        assertThat(delivery.wicket()).isNull();
+        assertThat(delivery.review()).isNotNull();
+        assertThat(delivery.review().won()).isTrue();
+        assertThat(delivery.review().originalOut()).isTrue();
+    }
+
+    @Test
+    void anAdminCanForceAReviewThatStands() {
+        Delivery delivery = with().next(match, Outcome.REVIEW_LOST);
+
+        assertThat(delivery.wicket()).isNotNull();
+        assertThat(delivery.review()).isNotNull();
+        assertThat(delivery.review().won()).isFalse();
+        assertThat(delivery.review().originalOut()).isTrue();
+    }
 }

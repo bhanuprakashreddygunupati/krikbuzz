@@ -3,6 +3,8 @@ import { useLive } from '../context/MatchContext';
 import { ballMood, myTeam, type BigKind, type Mood } from '../services/fanMood';
 import { sound } from '../services/sound';
 import type { Ball } from '../services/types';
+import { BOUNDARY_MS, BoundaryScene } from './BoundaryScene';
+import { UmpireScene } from './UmpireScene';
 
 export interface BigEvent {
   key: number;
@@ -12,18 +14,28 @@ export interface BigEvent {
   teamName: string;
 }
 
-const WORDS: Record<Exclude<BigKind, 'ball'>, [string, string]> = {
-  six: ['SIX!', 'into the crowd'],
-  four: ['FOUR!', 'races to the rope'],
+/** Words for the moments that stay words. Boundaries show a number and reviews get the umpire. */
+const WORDS: Partial<Record<Exclude<BigKind, 'ball'>, [string, string]>> = {
   out: ['OUT!', 'gone'],
-  'review-won': ['REVIEW WON', 'the decision is overturned'],
-  'review-lost': ['REVIEW LOST', 'the decision stands'],
 };
+
+/** Every moment gets its three to four seconds on the stage, no more. */
+const TIMES: Record<Exclude<BigKind, 'ball'>, number> = {
+  six: BOUNDARY_MS,
+  four: BOUNDARY_MS - 200,
+  out: 3200,
+  'review-won': 3400,
+  'review-lost': 3400,
+};
+
+/** Moments that keep their confetti. */
+const SPARKED = new Set<BigKind>(['six', 'out', 'review-won', 'review-lost']);
 
 /**
  * The big-screen moment: a six, four, wicket or review lands and the whole page reacts, with its own sound. Twos,
- * threes and quieter cricket stay quiet — only the roars get the stage. How it feels depends on which side this fan
- * is cheering for — their team's joy is another country's groan.
+ * threes and quieter cricket stay quiet — only the roars get the stage. A boundary is played out at the ground and
+ * then its number lands; a review is signalled by the umpire and named below. How it feels depends on which side
+ * this fan is cheering for — their team's joy is another country's groan.
  */
 export function BigEventOverlay() {
   const balls = useLive((state) => state.balls);
@@ -50,9 +62,16 @@ export function BigEventOverlay() {
     sound.play(kind, mood);
     const teamName = team ? (match?.teams.find((each) => each.id === team)?.name ?? '') : '';
     setEvent({ key: latest.seq, kind, mood, team, teamName });
-    const timer = setTimeout(() => setEvent(null), kind === 'out' || kind.startsWith('review') ? 3200 : 2500);
-    return () => clearTimeout(timer);
   }, [balls, connection, match]);
+
+  // Each moment leaves the stage on its own clock — later balls must not cut its curtain short or keep it hanging.
+  useEffect(() => {
+    if (!event || event.kind === 'ball') {
+      return;
+    }
+    const timer = setTimeout(() => setEvent(null), TIMES[event.kind]);
+    return () => clearTimeout(timer);
+  }, [event]);
 
   if (!event) {
     return null;
@@ -61,33 +80,46 @@ export function BigEventOverlay() {
 }
 
 function EventCurtain({ event }: { event: BigEvent }) {
-  const [word, line] = WORDS[event.kind as Exclude<BigKind, 'ball'>];
+  const word = WORDS[event.kind as Exclude<BigKind, 'ball'>];
   return (
     <div
       key={event.key}
       aria-live="assertive"
+      data-testid="event-curtain"
       className={`event-curtain event-${event.mood} ${event.kind === 'out' ? 'event-shake' : ''}`}
     >
-      <div className="event-sparks" aria-hidden="true">
-        {Array.from({ length: 16 }, (_, spark) => (
-          <span
-            key={spark}
-            style={
-              {
-                left: `${(spark * 97) % 100}%`,
-                animationDelay: `${((spark * 53) % 40) / 100}s`,
-                '--rot': `${(spark * 71) % 360}deg`,
-                '--fall': `${45 + ((spark * 37) % 55)}vh`,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </div>
-      <p className="event-word">{word}</p>
-      <p className="event-line">
-        {event.teamName && <span className="event-team">{event.teamName} · </span>}
-        {line}
-      </p>
+      {SPARKED.has(event.kind) && (
+        <div className="event-sparks" aria-hidden="true">
+          {Array.from({ length: 16 }, (_, spark) => (
+            <span
+              key={spark}
+              style={
+                {
+                  left: `${(spark * 97) % 100}%`,
+                  animationDelay: `${((spark * 53) % 40) / 100}s`,
+                  '--rot': `${(spark * 71) % 360}deg`,
+                  '--fall': `${45 + ((spark * 37) % 55)}vh`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
+      {(event.kind === 'six' || event.kind === 'four') && (
+        <BoundaryScene runs={event.kind === 'six' ? 6 : 4} teamName={event.teamName} />
+      )}
+      {(event.kind === 'review-won' || event.kind === 'review-lost') && (
+        <UmpireScene won={event.kind === 'review-won'} teamName={event.teamName} />
+      )}
+      {word && (
+        <>
+          <p className="event-word">{word[0]}</p>
+          <p className="event-line">
+            {event.teamName && <span className="event-team">{event.teamName} · </span>}
+            {word[1]}
+          </p>
+        </>
+      )}
     </div>
   );
 }

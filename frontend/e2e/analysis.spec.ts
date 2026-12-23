@@ -21,6 +21,23 @@ test.describe('match analysis', () => {
     await expect(page.getByRole('heading', { name: 'Bowling, over by over' })).toBeVisible();
   });
 
+  test('clicking a graph opens both innings in detail', async ({ page }) => {
+    await page.goto('/matches/demo');
+    const batting = page.getByRole('button', { name: /Open the innings in detail: batting/ });
+    await expect(batting).toBeVisible();
+    await batting.click();
+
+    const dialog = page.getByRole('dialog', { name: 'The innings in detail' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('1st innings')).toBeVisible();
+    await expect(dialog.getByText('2nd innings').first()).toBeVisible();
+    await expect(dialog.getByRole('table')).toBeVisible();
+    await expect(dialog.getByRole('columnheader', { name: 'Over' })).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+  });
+
   test('the analysis fits a phone without scrolling sideways', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/matches/demo');

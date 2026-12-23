@@ -48,12 +48,28 @@ public class SimulatedDeliveries {
         Player bowler = innings.isOverInProgress()
                 ? fielding.player(innings.getBowlerId())
                 : chooseBowler(match, innings, phase);
+        if (requested == Outcome.REVIEW_WON || requested == Outcome.REVIEW_LOST) {
+            return reviewedDelivery(innings, bowler.id(), requested);
+        }
         Player striker = match.team(innings.getBattingTeamId()).player(innings.getStrikerId());
         Outcome outcome = requested == Outcome.RANDOM
                 ? pick(chances(match, innings, phase, striker, bowler))
                 : requested;
         Delivery delivery = deliver(outcome, bowler, fielding, innings.isFreeHit());
         return requested == Outcome.RANDOM ? reviewed(innings, delivery) : delivery;
+    }
+
+    /**
+     * A review the admin asked for: the batting side reviews an out decision. Won, and the wicket is taken back and
+     * the ball is a dot; lost, and the umpire's call stands and the wicket stays.
+     */
+    Delivery reviewedDelivery(Innings innings, String bowlerId, Outcome requested) {
+        String batting = innings.getBattingTeamId();
+        if (requested == Outcome.REVIEW_WON) {
+            return Delivery.runs(bowlerId, 0).withReview(new Review(batting, true, true));
+        }
+        return Delivery.wicket(bowlerId, new Wicket(DismissalType.LBW, null, true))
+                .withReview(new Review(batting, false, true));
     }
 
     /**
@@ -98,6 +114,8 @@ public class SimulatedDeliveries {
             case WIDE -> Delivery.wide(bowlerId, chance(0.06) ? 4 : chance(0.06) ? 1 : 0);
             case NO_BALL -> Delivery.noBall(bowlerId, pick(RUNS_OFF_NO_BALL));
             case WICKET -> wicket(bowler, fielding, freeHit);
+            // Handled in next() before deliver() is ever called with them.
+            case REVIEW_WON, REVIEW_LOST -> Delivery.runs(bowlerId, 0);
         };
     }
 
