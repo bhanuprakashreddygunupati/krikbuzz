@@ -214,8 +214,8 @@ function HomeGrid({
   if (formatView) {
     return (
       <div key={filter} className="grid items-start gap-4 xl:grid-cols-2">
-        <SeriesTable now={now} onPick={onFixture} initialCorner={formatView.corner} />
-        {formatView.rating && <RatingsTable matchId={matchId} initialFormat={formatView.rating} />}
+        <SeriesTable now={now} onPick={onFixture} initialCorner={formatView.corner} pinned />
+        {formatView.rating && <RatingsTable matchId={matchId} initialFormat={formatView.rating} pinned />}
       </div>
     );
   }
@@ -263,6 +263,7 @@ function HomeGrid({
           <SeriesTable now={now} onPick={onFixture} />
         </div>
       )}
+      {filter === 'Live' && <RatingsTable matchId={matchId} />}
       <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.15fr_0.95fr_1.1fr]">
         {featured && <FanChatTile matchId={featured.id} />}
         {featured && <AskAiTile matchId={featured.id} />}
