@@ -120,13 +120,19 @@ export function LiveMatchTile({ match, detail }: { match: MatchSummary; detail: 
 
 /* ---- Upcoming matches ----------------------------------------------------- */
 
-export function FixtureRows({ fixtures, now, wide = false }: { fixtures: Fixture[]; now: Date; wide?: boolean }) {
+export function FixtureRows({ fixtures, now, wide = false, onPick }: {
+  fixtures: Fixture[];
+  now: Date;
+  wide?: boolean;
+  /** Opens the full details of the fixture — the same popup the matches page shows. */
+  onPick?: (fixture: Fixture) => void;
+}) {
   return (
     <ul className={wide ? 'grid gap-2 md:grid-cols-2' : 'grid gap-2'}>
       {fixtures.map((fixture) => {
         const left = countdownTo(fixture.startsAt, now);
-        return (
-          <li key={fixture.id} className="flex items-center gap-3 rounded-xl bg-board/50 px-3 py-2.5">
+        const row = (
+          <>
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-bold text-soft">{fixtureDate(fixture.startsAt)}</p>
               <p className="mt-1 flex items-center gap-2 font-extrabold" aria-label={`${fixture.teams[0].name} versus ${fixture.teams[1].name}`}>
@@ -142,6 +148,22 @@ export function FixtureRows({ fixtures, now, wide = false }: { fixtures: Fixture
                 {left.hours}h {left.minutes}m
               </span>
             </p>
+          </>
+        );
+        return (
+          <li key={fixture.id}>
+            {onPick ? (
+              <button
+                type="button"
+                onClick={() => onPick(fixture)}
+                className="home-row w-full text-left"
+                aria-label={`${fixture.teams[0].name} versus ${fixture.teams[1].name}, ${fixtureDate(fixture.startsAt)} — details and reminder`}
+              >
+                {row}
+              </button>
+            ) : (
+              <span className="home-row">{row}</span>
+            )}
           </li>
         );
       })}
@@ -149,7 +171,7 @@ export function FixtureRows({ fixtures, now, wide = false }: { fixtures: Fixture
   );
 }
 
-export function UpcomingTile({ fixtures, now }: { fixtures: Fixture[]; now: Date }) {
+export function UpcomingTile({ fixtures, now, onPick }: { fixtures: Fixture[]; now: Date; onPick?: (fixture: Fixture) => void }) {
   return (
     <article className="tile">
       <TileHead
@@ -161,7 +183,7 @@ export function UpcomingTile({ fixtures, now }: { fixtures: Fixture[]; now: Date
           </Link>
         }
       />
-      <FixtureRows fixtures={fixtures.slice(0, 3)} now={now} />
+      <FixtureRows fixtures={fixtures.slice(0, 3)} now={now} onPick={onPick} />
     </article>
   );
 }
@@ -199,33 +221,56 @@ export function resultLinesOf(detail: Match | undefined): ResultLine[] {
   return filled.slice(0, 5);
 }
 
-export function ResultRows({ results, wide = false }: { results: ResultLine[]; wide?: boolean }) {
+export function ResultRows({ results, wide = false, onPick }: {
+  results: ResultLine[];
+  wide?: boolean;
+  /** Opens the full record of the match — the same popup the matches page shows. */
+  onPick?: (result: ResultLine) => void;
+}) {
   return (
     <ul className={wide ? 'grid gap-2 md:grid-cols-2' : 'grid gap-2'}>
-      {results.map((result) => (
-        <li key={result.id} className="flex items-center gap-3 rounded-xl bg-board/50 px-3 py-2.5">
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 font-extrabold" aria-label={result.title}>
-              <TeamBadge code={result.scores[0].code} />
-              <span className="text-[12px] font-bold text-soft">vs</span>
-              <TeamBadge code={result.scores[1].code} />
-              <span className="sr-only">{result.title}</span>
+      {results.map((result) => {
+        const row = (
+          <>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-2 font-extrabold" aria-label={result.title}>
+                <TeamBadge code={result.scores[0].code} />
+                <span className="text-[12px] font-bold text-soft">vs</span>
+                <TeamBadge code={result.scores[1].code} />
+                <span className="sr-only">{result.title}</span>
+              </p>
+              <p className="mt-0.5 truncate text-[12.5px] font-bold text-live">{result.result}</p>
+            </div>
+            <p className="shrink-0 text-right">
+              <span className="block text-[16px] font-extrabold tabular-nums">
+                {result.scores[0].runs}/{result.scores[0].wickets}
+              </span>
+              <span className="block text-[12px] font-medium text-soft tabular-nums">({result.scores[0].overs} ov)</span>
             </p>
-            <p className="mt-0.5 truncate text-[12.5px] font-bold text-live">{result.result}</p>
-          </div>
-          <p className="shrink-0 text-right">
-            <span className="block text-[16px] font-extrabold tabular-nums">
-              {result.scores[0].runs}/{result.scores[0].wickets}
-            </span>
-            <span className="block text-[12px] font-medium text-soft tabular-nums">({result.scores[0].overs} ov)</span>
-          </p>
-        </li>
-      ))}
+          </>
+        );
+        return (
+          <li key={result.id}>
+            {onPick ? (
+              <button
+                type="button"
+                onClick={() => onPick(result)}
+                className="home-row w-full text-left"
+                aria-label={`Match record: ${result.title}, ${result.result}`}
+              >
+                {row}
+              </button>
+            ) : (
+              <span className="home-row">{row}</span>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-export function ResultsTile({ results }: { results: ResultLine[] }) {
+export function ResultsTile({ results, onPick }: { results: ResultLine[]; onPick?: (result: ResultLine) => void }) {
   return (
     <article className="tile">
       <TileHead
@@ -238,7 +283,7 @@ export function ResultsTile({ results }: { results: ResultLine[] }) {
           </Link>
         }
       />
-      <ResultRows results={results.slice(0, 3)} />
+      <ResultRows results={results.slice(0, 3)} onPick={onPick} />
     </article>
   );
 }

@@ -5,6 +5,8 @@
  * section is never empty.
  */
 
+import type { ResultLine } from './fixtures';
+
 export interface RecordTeamRef {
   id: string;
   name: string;
@@ -759,6 +761,54 @@ export function answerFromRecord(record: FullRecord, question: string): RecordAn
   return answer(
     `This record holds ${record.result}. The player of the match was ${record.manOfTheMatch ?? 'not named'} and the pitch was ${record.pitch}. Ask about the top scorers, the best bowlers, the pitch, the weather, the commentary — or which bowler gave a batter the most trouble.`,
   );
+}
+
+/** One record from the books, dressed as a results line for the home page and the hub. */
+export function recordLineOf(summary: RecordSummaryLine): ResultLine | null {
+  const [first, second] = summary.teams;
+  if (!first || !second) {
+    return null;
+  }
+  return {
+    id: summary.id,
+    title: `${first.name} vs ${second.name}`,
+    result: summary.result,
+    format: summary.format,
+    scores: [
+      { code: first.shortName, runs: first.runs ?? 0, wickets: first.wickets ?? 0, overs: first.overs ?? '' },
+      { code: second.shortName, runs: second.runs ?? 0, wickets: second.wickets ?? 0, overs: second.overs ?? '' },
+    ],
+    venue: summary.venue,
+    playedOn: summary.endedAt
+      ? new Date(summary.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      : undefined,
+    performers: summary.manOfTheMatch ? [{ label: 'Player of the match', value: summary.manOfTheMatch }] : undefined,
+  };
+}
+
+/** The fullest books first — every match with a complete record — then whatever else the scoreboard remembers. */
+export function mergeRecordLines(base: ResultLine[], summaries: RecordSummaryLine[]): ResultLine[] {
+  const merged: ResultLine[] = [];
+  const seen = new Set<string>();
+  const covered = new Set(base.map((line) => `${line.title}|${line.result}`));
+  for (const summary of summaries) {
+    const line = recordLineOf(summary);
+    if (!line || seen.has(line.id) || base.some((each) => each.id === line.id)) {
+      continue;
+    }
+    if (covered.has(`${line.title}|${line.result}`)) {
+      continue;
+    }
+    seen.add(line.id);
+    merged.push(line);
+  }
+  for (const line of base) {
+    if (!seen.has(line.id)) {
+      seen.add(line.id);
+      merged.push(line);
+    }
+  }
+  return merged.slice(0, 8);
 }
 
 /** Asks the record — the server's assistant when it answers, the record in hand when it does not. */
