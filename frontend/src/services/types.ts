@@ -140,6 +140,20 @@ export interface PastResult {
   scores: { teamId: string; shortName: string; runs: number; wickets: number; overs: string }[];
 }
 
+/** The toss of the current game. The backend has always sent it; older cached answers may lack it. */
+export interface Toss {
+  winnerId: string;
+  decision: 'BAT' | 'BOWL';
+  text: string;
+}
+
+/** An over that has not started yet, so predictions on it are open. */
+export interface UpcomingOver {
+  innings: number;
+  /** Zero-based, like every `over` in the API. */
+  over: number;
+}
+
 export interface Match {
   id: string;
   title: string;
@@ -157,6 +171,8 @@ export interface Match {
   /** The first ball of this game is the one after it. */
   cycleStartSeq: number;
   recentResults: PastResult[];
+  toss?: Toss | null;
+  upcomingOver?: UpcomingOver | null;
 }
 
 /** A decision review that came with this ball. */
@@ -207,6 +223,8 @@ export interface MatchSummary {
   format: string;
   venue: string;
   status: MatchStatus;
+  /** Which game this is; the demo match starts again after every result, under the same id. */
+  cycle?: number;
   teams: { id: string; name: string; shortName: string; runs: number | null; wickets: number | null; overs: string | null }[];
   summary: string;
 }

@@ -4,6 +4,7 @@ import { COUNTRIES } from '../services/countries';
 import { session } from '../services/session';
 import type { AuthOutcome, VerificationDelivery } from '../services/types';
 import { Button } from './Button';
+import { Brand } from './Brand';
 import { Dialog } from './Dialog';
 import { Field } from './Field';
 
@@ -95,7 +96,14 @@ export function SignInDialog({ reason, onSignedIn, onClose }: Props) {
   const hasFieldErrors = error !== null && Object.keys(error.fields).length > 0;
   return (
     <Dialog title={pending ? 'Check your messages' : isNew ? 'Create your account' : 'Sign in'} onClose={onClose}>
-      {!pending && <p className="mb-5 text-soft">{reason ?? 'Predict overs, chat with other fans and ask about the match.'}</p>}
+      <p className="mb-4 flex justify-center">
+        <Brand link={false} size="text-xl" />
+      </p>
+      {!pending && (
+        <p className="mb-5 text-soft">
+          {reason ?? (isNew ? 'Join the stands: predict overs, chat with other fans and ask about the match.' : 'Sign in to continue your cricket journey.')}
+        </p>
+      )}
       {pending ? (
         <form onSubmit={submitCodes} noValidate className="grid gap-4">
           <p className="text-soft">

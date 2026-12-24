@@ -1,136 +1,295 @@
 import { useQuery } from '@tanstack/react-query';
+import { BarChart3, ChevronRight, Home as HomeIcon, LayoutGrid, MessageCircle, Play, Search, Trophy } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import heroArt from '../assets/hero-art.jpg';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { HeroBroadcast } from '../features/home/HeroBroadcast';
+import { HomeFooter } from '../features/home/HomeFooter';
+import {
+  AskAiTile, FanChatTile, FixtureRows, LeaderboardTile, LiveMatchTile, PredictOverTile, ResultRows, ResultsTile,
+  resultLinesOf, UpcomingTile, useNow, VibesBanner,
+} from '../features/home/tiles';
 import { api } from '../services/api';
+import { upcomingFixtures } from '../services/fixtures';
 import type { MatchStatus, MatchSummary } from '../services/types';
 import { TopBar } from './TopBar';
 
 const FILTERS = ['All', 'Live', 'Upcoming', 'Finished'] as const;
 type Filter = (typeof FILTERS)[number];
 
+const FILTER_ICONS: Record<Filter, typeof LayoutGrid> = {
+  All: LayoutGrid,
+  Live: Play,
+  Upcoming: ChevronRight,
+  Finished: Trophy,
+};
+
 /**
- * The landing screen of the sample design: a split hero with display heading,
- * twin pill CTAs and the royal-blue artwork stage, then the match cards grid.
+ * The landing screen of the redesign: a broadcast hero with the live score, the brush-script
+ * promise, then the glowing tiles — live match, upcoming fixtures, recent results, leaderboard,
+ * the next-over prediction, fan chat, the AI assistant and the vibes banner.
  */
 export function HomePage() {
   const { data: home, error, refetch, isLoading } = useQuery({ queryKey: ['home'], queryFn: api.home });
+  const [params] = useSearchParams();
+  const query = (params.get('q') ?? '').trim().toLowerCase();
   const [filter, setFilter] = useState<Filter>('All');
+  const now = useNow();
   const matches = home?.matches ?? [];
-  const shown = matches.filter((match) => fits(match.status, filter));
+  const featured = matches.find((match) => match.status === 'LIVE' || match.status === 'INNINGS_BREAK') ?? matches[0];
+  const { data: detail } = useQuery({
+    queryKey: ['home', 'detail', featured?.id ?? ''],
+    queryFn: () => api.match(featured!.id),
+    enabled: featured !== undefined,
+    refetchInterval: 15_000,
+  });
+
+  const fixtures = upcomingFixtures(now).filter(
+    (fixture) =>
+      !query ||
+      fixture.series.toLowerCase().includes(query) ||
+      fixture.teams.some((team) => team.name.toLowerCase().includes(query) || team.code.toLowerCase().includes(query)),
+  );
+  const results = resultLinesOf(detail).filter(
+    (result) => !query || result.title.toLowerCase().includes(query) || result.result.toLowerCase().includes(query),
+  );
+  const shown = matches.filter(
+    (match) =>
+      fits(match.status, filter) &&
+      (!query ||
+        match.title.toLowerCase().includes(query) ||
+        match.venue.toLowerCase().includes(query) ||
+        match.teams.some((team) => team.name.toLowerCase().includes(query) || team.shortName.toLowerCase().includes(query))),
+  );
+  const nothing = query !== '' && shown.length === 0 && fixtures.length === 0 && results.length === 0;
+
   return (
     <div className="flex page-min flex-col">
       <TopBar />
-      <main className="flex-1">
-      <section className="mx-auto grid max-w-[88rem] items-center gap-8 px-4 py-10 md:grid-cols-[1.05fr_1fr] md:px-6 md:py-14">
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line/70 bg-board/70 px-3 py-1.5 text-[13px] font-bold text-soft shadow-[0_10px_28px_-16px_color-mix(in_srgb,var(--color-royal)_90%,transparent)] backdrop-blur">
-            <span className="size-2 rounded-full bg-live animate-beat shadow-[0_0_10px_color-mix(in_srgb,var(--color-live)_80%,transparent)]" />
-            Live cricket, ball by ball
-          </p>
-          <h1 className="display-xl text-ink">
-            Krikbuzz <span className="glow-text text-live">Live</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-xl text-soft">
-            {home?.hero.sub ?? 'Every ball. Every fan. One place.'}
-          </p>
-          <p className="mt-3 max-w-xl text-ink/85">
-            {home?.hero.body ?? 'Ball-by-ball scores, predictions, fan chat and AI answers — as it happens.'}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link to={home?.hero.primaryCta.href ?? '/matches/demo'} className="cta-primary">
-              {home?.hero.primaryCta.label ?? 'Open Match Centre'}
-            </Link>
-            <Link to={home?.hero.secondaryCta.href ?? '/matches/demo/fans'} className="cta-secondary">
-              {home?.hero.secondaryCta.label ?? 'Join the Crowd'}
-            </Link>
-          </div>
-          <dl className="mt-9 grid max-w-lg grid-cols-3 gap-4">
-            {(home?.stats ?? []).map((stat) => (
-              <div key={stat.label} className="stat">
-                <dt className="text-[13px] font-medium uppercase tracking-wide text-soft">{stat.label}</dt>
-                <dd className="display-lg text-ink">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
+      <main className="flex-1 max-sm:pb-16">
+        <div className="mx-auto max-w-[88rem] px-4 pt-5 pb-4 md:px-6">
+          <HeroBroadcast feed={home} featured={featured} detail={detail} />
+          <StatStrip stats={home?.stats ?? []} live={featured?.status === 'LIVE'} />
         </div>
 
-        <HeroStage featured={matches[0]} />
-      </section>
+        <section id="matches" aria-label="Matches" className="mx-auto max-w-[88rem] scroll-mt-20 px-4 pb-14 md:px-6">
+          <div className="mb-4 flex flex-wrap items-center gap-2.5">
+            <div role="group" aria-label="Filter matches" className="flex flex-wrap gap-2.5">
+              {FILTERS.map((name) => {
+                const Icon = FILTER_ICONS[name];
+                return (
+                  <button key={name} type="button" aria-pressed={filter === name} onClick={() => setFilter(name)} className="filter-pill">
+                    <Icon size={15} aria-hidden />
+                    {name}
+                    {name === 'Live' && <span className="size-1.5 rounded-full bg-event" aria-hidden />}
+                  </button>
+                );
+              })}
+            </div>
+            {query && (
+              <p className="ml-auto flex items-center gap-2 text-[14px] font-bold text-soft">
+                <Search size={15} aria-hidden />“{params.get('q')}”
+                <Link to="/" className="text-sky hover:text-ink">
+                  Clear
+                </Link>
+              </p>
+            )}
+          </div>
 
-      <section className="mx-auto max-w-[88rem] px-4 pb-16 md:px-6">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display-lg">Matches</h2>
-          <div role="group" aria-label="Filter matches" className="flex flex-wrap gap-2">
-            {FILTERS.map((name) => (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={filter === name}
-                onClick={() => setFilter(name)}
-                className={`h-9 rounded-full border px-4 text-[14px] font-bold transition-colors ${
-                  filter === name
-                    ? 'border-live bg-live/15 text-live shadow-[0_0_20px_-4px_color-mix(in_srgb,var(--color-live)_65%,transparent)]'
-                    : 'border-line bg-board/70 text-soft hover:border-control hover:text-ink'
-                }`}
-              >
-                {name}
+          {error && (
+            <div className="tile p-6">
+              <p className="text-soft">{error.message}</p>
+              <button type="button" onClick={() => void refetch()} className="cta-azure mt-4 self-start">
+                Try again
               </button>
-            ))}
-          </div>
-        </div>
-        {error && (
-          <div className="card p-6">
-            <p className="text-soft">{error.message}</p>
-            <button type="button" onClick={() => void refetch()} className="cta-secondary mt-4">
-              Try again
-            </button>
-          </div>
-        )}
-        {isLoading && (
-          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
-            {[0, 1, 2].map((n) => (
-              <li key={n} className="card animate-pulse p-5">
-                <div className="h-3 w-1/3 rounded bg-raised" />
-                <div className="mt-4 h-6 w-2/3 rounded bg-raised" />
-                <div className="mt-2 h-6 w-1/2 rounded bg-raised" />
-                <div className="mt-4 h-3 w-5/6 rounded bg-board" />
-              </li>
-            ))}
-          </ul>
-        )}
-        {!isLoading && shown.length === 0 && !error && (
-          <div className="card grid place-items-center gap-2 p-10 text-center">
-            <p className="text-lg font-bold">{matches.length === 0 ? 'No match is on right now' : `Nothing ${filter.toLowerCase()} right now`}</p>
-            <p className="text-soft">
-              {matches.length === 0
-                ? 'The next game will appear here the moment it starts.'
-                : 'Try another filter — the other games are still on.'}
-            </p>
-          </div>
-        )}
-        <ul className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {shown.map((match) => (
-            <li key={match.id}>
-              <MatchCard match={match} />
-            </li>
-          ))}
-        </ul>
-      </section>
+            </div>
+          )}
+          {isLoading && (
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-hidden="true">
+              {[0, 1, 2, 3].map((n) => (
+                <li key={n} className="tile animate-pulse">
+                  <div className="h-4 w-1/2 rounded bg-raised" />
+                  <div className="mt-4 h-7 w-3/4 rounded bg-raised" />
+                  <div className="mt-3 h-7 w-2/3 rounded bg-board" />
+                  <div className="mt-4 h-3 w-5/6 rounded bg-board" />
+                </li>
+              ))}
+            </ul>
+          )}
+          {nothing && !isLoading && !error && (
+            <div className="tile place-items-center gap-2 p-10 text-center">
+              <p className="text-lg font-bold">Nothing matches “{params.get('q')}”</p>
+              <p className="text-soft">Try a team like India or Australia, or clear the search.</p>
+            </div>
+          )}
 
-      <footer className="footer-band">
-        <div className="mx-auto flex max-w-[88rem] flex-wrap items-center gap-x-8 gap-y-3 px-4 py-8 text-soft md:px-6">
-          <p className="flex items-center gap-2 font-bold text-ink">
-            <span className="size-2 rounded-full bg-live shadow-[0_0_10px_color-mix(in_srgb,var(--color-live)_80%,transparent)]" />
-            Krikbuzz Live
-          </p>
-          <p>Ball-by-ball scores, predictions, fan chat and Ask the Match.</p>
-          <p className="ml-auto text-[13px]">Built for fans who never leave the game.</p>
-        </div>
-      </footer>
+          {!isLoading && !error && !nothing && (
+            <HomeGrid
+              filter={filter}
+              matches={shown}
+              detail={detail}
+              featured={featured}
+              fixtures={fixtures}
+              results={results}
+              now={now}
+              onFilter={setFilter}
+              showFixtures={filter === 'All' || filter === 'Upcoming'}
+              showResults={filter === 'All' || filter === 'Finished'}
+            />
+          )}
+        </section>
       </main>
+      <HomeFooter />
+      <HomeBottomNav matchId={featured?.id} />
     </div>
   );
+}
+
+interface GridProps {
+  filter: Filter;
+  matches: MatchSummary[];
+  detail: Parameters<typeof HeroBroadcast>[0]['detail'];
+  featured: MatchSummary | undefined;
+  fixtures: ReturnType<typeof upcomingFixtures>;
+  results: ReturnType<typeof resultLinesOf>;
+  now: Date;
+  onFilter(filter: Filter): void;
+  showFixtures: boolean;
+  showResults: boolean;
+}
+
+/** The glowing tile grid of the mockup. Each filter shows more of its own corner of the game. */
+function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, onFilter, showFixtures, showResults }: GridProps) {
+  if (filter === 'Upcoming') {
+    return (
+      <div className="tile">
+        <h2 className="mb-3 text-[17px] font-extrabold">Upcoming Matches</h2>
+        {fixtures.length > 0 ? (
+          <FixtureRows fixtures={fixtures} now={now} wide />
+        ) : (
+          <p className="py-4 text-soft">No fixture matches your search.</p>
+        )}
+      </div>
+    );
+  }
+  if (filter === 'Finished') {
+    return (
+      <div className="tile">
+        <h2 className="mb-3 text-[17px] font-extrabold">Recent Results</h2>
+        {results.length > 0 ? (
+          <ResultRows results={results} wide />
+        ) : (
+          <p className="py-4 text-soft">No result matches your search.</p>
+        )}
+      </div>
+    );
+  }
+  const liveMatches = matches.filter((match) => match.status === 'LIVE' || match.status === 'INNINGS_BREAK');
+  return (
+    <div className="grid gap-4">
+      <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1fr_1fr_1.05fr]">
+        {liveMatches[0] && <LiveMatchTile match={liveMatches[0]} detail={detail} />}
+        {showFixtures && fixtures.length > 0 && (
+          <UpcomingTile fixtures={fixtures} now={now} onViewAll={() => onFilter('Upcoming')} />
+        )}
+        {showResults && results.length > 0 && <ResultsTile results={results} onViewAll={() => onFilter('Finished')} />}
+        {featured && (
+          <div className="grid content-start gap-4">
+            <LeaderboardTile matchId={featured.id} />
+            <PredictOverTile matchId={featured.id} detail={detail} />
+          </div>
+        )}
+      </div>
+      <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.15fr_0.95fr_1.1fr]">
+        {featured && <FanChatTile matchId={featured.id} />}
+        {featured && <AskAiTile matchId={featured.id} />}
+        {featured && <VibesBanner matchId={featured.id} />}
+      </div>
+      {matches.some((match) => match.status === 'COMPLETED') && (
+        <ul className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {matches
+            .filter((match) => match.status === 'COMPLETED')
+            .map((match) => (
+              <li key={match.id}>
+                <Link to={`/matches/${match.id}`} className="card card-hover block p-5">
+                  <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
+                    <span>{match.title}, {match.format}</span>
+                    <span className="rounded-full bg-panel px-2.5 py-1">Match over</span>
+                  </span>
+                  {match.teams.map((team) => (
+                    <span key={team.id} className="mt-2 flex items-baseline justify-between gap-3 text-xl font-bold text-ink">
+                      {team.name}
+                      <span className="tabular-nums">{team.runs === null ? 'Yet to bat' : `${team.runs}/${team.wickets} (${team.overs})`}</span>
+                    </span>
+                  ))}
+                  <span className="mt-2 block text-soft">{match.summary}</span>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function StatStrip({ stats, live }: { stats: { label: string; value: string }[]; live: boolean }) {
+  if (stats.length === 0) {
+    return null;
+  }
+  return (
+    <p className="mt-4 flex flex-wrap items-center gap-2.5">
+      {live && (
+        <span className="stat-chip border-live/40 text-live">
+          <span className="size-1.5 rounded-full bg-live" aria-hidden /> Live now
+        </span>
+      )}
+      {stats.map((stat) => (
+        <span key={stat.label} className="stat-chip">
+          <b>{stat.value}</b> {stat.value === '1' ? singular(stat.label) : stat.label.toLowerCase()}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Phones only: the mockup's five shortcuts within reach of the thumb. */
+function HomeBottomNav({ matchId }: { matchId: string | undefined }) {
+  const { user } = useAuth();
+  const to = (path: string) => `/matches/${matchId ?? 'demo'}${path}`;
+  const items = [
+    { to: to(''), label: 'Live', icon: Play },
+    { to: to('/predict'), label: 'Predictions', icon: BarChart3 },
+    { to: to('/predict'), label: 'Leaderboard', icon: Trophy },
+    { to: to('/fans'), label: 'Chat', icon: MessageCircle },
+    { to: user ? to('') : to('/fans'), label: user ? 'You' : 'Join', icon: user ? HomeIcon : MessageCircle },
+  ];
+  return (
+    <nav
+      aria-label="Quick access"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-board pb-[env(safe-area-inset-bottom)] sm:hidden"
+    >
+      <ul className="grid grid-cols-5">
+        {items.map(({ to: href, label, icon: Icon }, index) => (
+          <li key={`${label}-${index}`}>
+            <Link
+              to={href}
+              className="bottom-link flex h-14 flex-col items-center justify-center gap-0.5 text-[11.5px] font-medium text-soft -outline-offset-2"
+            >
+              <Icon size={20} aria-hidden />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** "Matches" becomes "match" when there is only one. */
+const SINGULAR: Record<string, string> = { matches: 'match' };
+function singular(label: string): string {
+  const word = label.toLowerCase();
+  return SINGULAR[word] ?? (word.endsWith('s') ? word.slice(0, -1) : word);
 }
 
 function fits(status: MatchStatus, filter: Filter): boolean {
@@ -138,77 +297,4 @@ function fits(status: MatchStatus, filter: Filter): boolean {
   if (filter === 'Live') return status === 'LIVE' || status === 'INNINGS_BREAK';
   if (filter === 'Finished') return status === 'COMPLETED';
   return false;
-}
-
-/** The artwork stage of the sample hero, with the featured match floating on it. */
-function HeroStage({ featured }: { featured?: MatchSummary }) {
-  const scored = featured?.teams.find((team) => team.runs !== null);
-  return (
-    <div className="hero-stage relative aspect-[4/3] overflow-hidden rounded-bowl border border-line shadow-[0_40px_90px_-30px_color-mix(in_srgb,var(--color-royal)_75%,transparent)]">
-      <img src={heroArt} alt="" className="hero-art" />
-      <div className="hero-beams" aria-hidden="true">
-        <span />
-        <span />
-      </div>
-      {scored && (
-        <p className="hero-ghost" aria-hidden="true">
-          {scored.runs}/{scored.wickets}
-        </p>
-      )}
-      {featured && (
-        <Link
-          to={`/matches/${featured.id}`}
-          className="card-hover card absolute inset-x-4 bottom-4 z-10 block bg-ground/85 p-4 backdrop-blur"
-        >
-          <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
-            <span>{featured.title}</span>
-            {featured.status === 'LIVE' && (
-              <span className="rounded-full bg-live/15 px-2.5 py-1 text-live">Live</span>
-            )}
-          </span>
-          {featured.teams.map((team) => (
-            <span key={team.id} className="mt-1 flex items-baseline justify-between gap-3 text-lg font-bold text-ink">
-              {team.name}
-              <span className="tabular-nums">{team.runs === null ? 'Yet to bat' : `${team.runs}/${team.wickets} (${team.overs})`}</span>
-            </span>
-          ))}
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function MatchCard({ match }: { match: MatchSummary }) {
-  return (
-    <Link
-      to={`/matches/${match.id}`}
-      className={`${match.status === 'LIVE' ? 'card-live ' : ''}card card-hover group block p-5`}
-    >
-      <span className="flex items-center justify-between gap-3 text-[13px] font-bold text-soft">
-        <span className="flex items-center gap-2">
-          <span
-            className={`size-2 rounded-full ${
-              match.status === 'LIVE' ? 'bg-live animate-beat' : match.status === 'COMPLETED' ? 'bg-control' : 'bg-event'
-            }`}
-          />
-          {match.title}, {match.format}
-        </span>
-        {match.status === 'LIVE' && <span className="rounded-full bg-live/15 px-2.5 py-1 text-live">Live</span>}
-        {match.status === 'COMPLETED' && <span className="rounded-full bg-panel px-2.5 py-1">Match over</span>}
-        {match.status === 'INNINGS_BREAK' && <span className="rounded-full bg-event/15 px-2.5 py-1 text-event">Innings break</span>}
-      </span>
-      {match.teams.map((team) => (
-        <span key={team.id} className="mt-2 flex items-baseline justify-between gap-3 text-xl font-bold text-ink">
-          {team.name}
-          <span className="tabular-nums">{team.runs === null ? 'Yet to bat' : `${team.runs}/${team.wickets} (${team.overs})`}</span>
-        </span>
-      ))}
-      <span className="mt-2 block text-soft">{match.summary}</span>
-      <span className="mt-3 flex items-center gap-2 text-[13px] font-bold text-soft transition-colors group-hover:text-live">
-        Match centre
-        <span aria-hidden="true">→</span>
-        <span className="ml-auto">{match.venue}</span>
-      </span>
-    </Link>
-  );
 }
