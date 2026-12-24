@@ -269,8 +269,8 @@ function HomeBottomNav({ matchId }: { matchId: string | undefined }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-board pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <ul className="grid grid-cols-5">
-        {items.map(({ to: href, label, icon: Icon }, index) => (
-          <li key={`${label}-${index}`}>
+        {items.map(({ to: href, label, icon: Icon }) => (
+          <li key={label}>
             <Link
               to={href}
               className="bottom-link flex h-14 flex-col items-center justify-center gap-0.5 text-[11.5px] font-medium text-soft -outline-offset-2"
