@@ -654,6 +654,31 @@ export async function fetchRecordList(matchId: string): Promise<RecordSummaryLin
   return builtins;
 }
 
+/** When a game ended, in milliseconds; a record that does not know yet sorts as the oldest. */
+export function endedAtMs(record: Pick<FullRecord, 'endedAt'>): number {
+  const time = record.endedAt ? Date.parse(record.endedAt) : 0;
+  return Number.isNaN(time) ? 0 : time;
+}
+
+/** The books, newest game first — the order the highlights and the ratings read them in. */
+export function newestFirst(records: readonly FullRecord[]): FullRecord[] {
+  return [...records].sort((a, b) => endedAtMs(b) - endedAtMs(a));
+}
+
+/**
+ * Every game the books hold, in full: the built-in books plus each server record read one by one. Built-in ids
+ * win, so a seeded chapter the server also knows is never counted twice.
+ */
+export async function loadRecordBook(matchId: string): Promise<FullRecord[]> {
+  const builtins = builtinRecords();
+  const known = new Set(builtins.map((record) => record.id));
+  const summaries = await fetchRecordList(matchId);
+  const server = await Promise.all(
+    summaries.filter((summary) => !known.has(summary.id)).map((summary) => loadFullRecord(matchId, summary.id)),
+  );
+  return [...builtins, ...server.filter((record): record is FullRecord => record !== null)];
+}
+
 /** One game in full. Understands the built-in ids, the server's ids, and the hub's `cycle-N` handles. */
 export async function loadFullRecord(matchId: string, recordId: string): Promise<FullRecord | null> {
   try {

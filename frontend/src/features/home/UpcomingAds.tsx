@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { TeamBadge } from '../../components/Brand';
 import { type Fixture, countdownTo, fixtureDate } from '../../services/fixtures';
 
-const SLIDE_EVERY_MS = 5_000;
-const ADS_SHOWN = 2;
+const SLIDE_EVERY_MS = 3_000;
+const VISIBLE = 4;
 
 interface Props {
   fixtures: Fixture[];
@@ -14,9 +14,9 @@ interface Props {
 }
 
 /**
- * The upcoming matches, advertised like the promos between overs: two fixtures in the spotlight, sliding to
- * the next one every five seconds so nobody can miss what is coming to the arena. Hovering or focusing pauses
- * the slide, and a small button stops it for good.
+ * The next matches on a constant scroll, advertised the way the promos run between overs: four fixtures on
+ * show, the strip moving one match along every three seconds so nobody can miss what is coming to the arena.
+ * Hovering or focusing pauses it, and a small button stops it for good.
  */
 export function UpcomingAds({ fixtures, now, onPick }: Props) {
   const [at, setAt] = useState(0);
@@ -34,8 +34,9 @@ export function UpcomingAds({ fixtures, now, onPick }: Props) {
   if (n === 0) {
     return null;
   }
-  const shown = Array.from({ length: Math.min(ADS_SHOWN, n) }, (_, offset) => fixtures[(at + offset) % n])
-    .filter((fixture): fixture is Fixture => fixture !== undefined);
+  const shown = Array.from({ length: Math.min(VISIBLE, n) }, (_, offset) => fixtures[(at + offset) % n]).filter(
+    (fixture): fixture is Fixture => fixture !== undefined,
+  );
 
   return (
     <section
@@ -67,7 +68,7 @@ export function UpcomingAds({ fixtures, now, onPick }: Props) {
           </button>
         )}
       </p>
-      <ul className="mt-3 grid gap-3 md:grid-cols-2" aria-live="off">
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="off">
         {shown.map((fixture) => {
           const left = countdownTo(fixture.startsAt, now);
           return (
@@ -78,19 +79,11 @@ export function UpcomingAds({ fixtures, now, onPick }: Props) {
                 className="ad-card w-full text-left"
                 aria-label={`Upcoming match advert: ${fixture.teams[0].name} vs ${fixture.teams[1].name}, ${fixtureDate(fixture.startsAt)} — details and reminder`}
               >
-                <span className="flex items-center gap-3">
-                  <span className="flex shrink-0 items-center gap-1.5" aria-hidden>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5" aria-hidden>
                     <TeamBadge code={fixture.teams[0].code} large />
                     <span className="text-[12px] font-bold text-soft">vs</span>
                     <TeamBadge code={fixture.teams[1].code} large />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[16px] font-extrabold">
-                      {fixture.teams[0].name} vs {fixture.teams[1].name}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[12.5px] font-medium text-soft">
-                      {fixtureDate(fixture.startsAt)} • {fixture.venue}
-                    </span>
                   </span>
                   <span className="count-chip shrink-0" aria-label={`Starts in ${left.days} days ${left.hours} hours`}>
                     <span>{left.days}d</span>
@@ -98,7 +91,15 @@ export function UpcomingAds({ fixtures, now, onPick }: Props) {
                       {left.hours}h {left.minutes}m
                     </span>
                   </span>
-                  <span className="hidden shrink-0 items-center gap-1 text-[13px] font-extrabold text-live sm:flex" aria-hidden>
+                </span>
+                <span className="mt-2.5 block truncate text-[15px] font-extrabold">
+                  {fixture.teams[0].name} vs {fixture.teams[1].name}
+                </span>
+                <span className="mt-0.5 flex items-center justify-between gap-2 text-[12.5px] font-medium text-soft">
+                  <span className="truncate">
+                    {fixtureDate(fixture.startsAt)} • {fixture.venue}
+                  </span>
+                  <span className="hidden shrink-0 items-center gap-0.5 font-extrabold text-live xl:flex" aria-hidden>
                     Details <ChevronRight size={14} />
                   </span>
                 </span>

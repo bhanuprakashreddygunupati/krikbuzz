@@ -4,9 +4,9 @@ import { TeamBadge } from '../../components/Brand';
 import { useToast } from '../../context/ToastContext';
 import { type Fixture, type FormatKind, fixtureDate, seriesSchedules } from '../../services/fixtures';
 
-type Corner = FormatKind | 'ipl';
+export type Corner = FormatKind | 'ipl';
 
-const CORNERS: { id: Corner; name: string }[] = [
+export const CORNERS: { id: Corner; name: string }[] = [
   { id: 't20', name: 'T20' },
   { id: 'icc', name: 'ICC' },
   { id: 'test', name: 'Test' },
@@ -120,7 +120,7 @@ export function SeriesSchedules({ now, onPick }: Props) {
 const IPL_KEY = 'krikbuzz.ipl.notify';
 
 /** The IPL, teased: the biggest league in the game is on its way to the arena. */
-function IplComingSoon() {
+export function IplComingSoon() {
   const toast = useToast();
   const [notified, setNotified] = useState(() => {
     try {
