@@ -9,7 +9,7 @@ import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
 import { HeroBroadcast } from '../features/home/HeroBroadcast';
 import { UpcomingAds } from '../features/home/UpcomingAds';
-import { RatingsTable, SeriesTable } from '../features/home/HomeTables';
+import { CORNER_RATING, RatingsTable, SeriesTable } from '../features/home/HomeTables';
 import { useRecordBook } from '../hooks/useRecordBook';
 import type { Corner } from '../features/matches/SeriesSchedules';
 import { HomeFooter } from '../features/home/HomeFooter';
@@ -20,7 +20,6 @@ import {
 import { api } from '../services/api';
 import { type Fixture, type ResultLine, upcomingFixtures } from '../services/fixtures';
 import { fetchRecordList, mergeRecordLines, newestFirst } from '../services/matchRecords';
-import type { RatingFormat } from '../services/ratings';
 import type { MatchStatus, MatchSummary } from '../services/types';
 import { TopBar } from './TopBar';
 
@@ -39,12 +38,7 @@ const FILTER_ICONS: Record<Filter, typeof LayoutGrid> = {
 };
 
 /** The format filters open that format's own corner: its series and matches, and its player ratings. */
-const FORMAT_VIEWS: Partial<Record<Filter, { corner: Corner; rating?: RatingFormat }>> = {
-  T20: { corner: 't20', rating: 'T20I' },
-  ICC: { corner: 'icc', rating: 'ODI' },
-  Test: { corner: 'test', rating: 'Test' },
-  IPL: { corner: 'ipl' },
-};
+const FORMAT_CORNERS: Partial<Record<Filter, Corner>> = { T20: 't20', ICC: 'icc', Test: 'test', IPL: 'ipl' };
 
 /**
  * The landing screen of the redesign: a broadcast hero with the live score, the brush-script
@@ -210,12 +204,13 @@ interface GridProps {
 function HomeGrid({
   matchId, filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults, onFixture, onResult,
 }: GridProps) {
-  const formatView = FORMAT_VIEWS[filter];
-  if (formatView) {
+  const formatCorner = FORMAT_CORNERS[filter];
+  if (formatCorner) {
+    const rating = CORNER_RATING[formatCorner];
     return (
       <div key={filter} className="grid items-start gap-4 xl:grid-cols-2">
-        <SeriesTable now={now} onPick={onFixture} initialCorner={formatView.corner} pinned />
-        {formatView.rating && <RatingsTable matchId={matchId} initialFormat={formatView.rating} pinned />}
+        <SeriesTable now={now} onPick={onFixture} initialCorner={formatCorner} pinned />
+        {rating && <RatingsTable matchId={matchId} initialFormat={rating} pinned />}
       </div>
     );
   }

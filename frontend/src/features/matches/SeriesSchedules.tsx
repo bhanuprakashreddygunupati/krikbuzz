@@ -23,14 +23,22 @@ interface Props {
   now: Date;
   /** Opens one scheduled match's full details, with the reminder. */
   onPick: (fixture: Fixture) => void;
+  /** The format on show, when the page wants to follow it (the ratings below do). */
+  corner?: Corner;
+  onCornerChange?: (corner: Corner) => void;
 }
 
 /**
  * The game by its formats: T20, ICC and Test, each with the complete schedule of every series — and the IPL,
  * teased the way a broadcast teases the season.
  */
-export function SeriesSchedules({ now, onPick }: Props) {
-  const [corner, setCorner] = useState<Corner>('t20');
+export function SeriesSchedules({ now, onPick, corner: controlled, onCornerChange }: Props) {
+  const [own, setOwn] = useState<Corner>('t20');
+  const corner = controlled ?? own;
+  const choose = (next: Corner) => {
+    setOwn(next);
+    onCornerChange?.(next);
+  };
   const schedules = seriesSchedules(now);
 
   return (
@@ -41,7 +49,7 @@ export function SeriesSchedules({ now, onPick }: Props) {
             key={each.id}
             type="button"
             aria-pressed={corner === each.id}
-            onClick={() => setCorner(each.id)}
+            onClick={() => choose(each.id)}
             className="filter-pill"
           >
             {each.name}
