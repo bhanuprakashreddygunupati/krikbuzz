@@ -9,6 +9,8 @@ import { battingTeam, openOvers } from '../../services/matchState';
 import type { Match, Prediction } from '../../services/types';
 import { InningsCompare } from '../analysis/InningsCompare';
 import { Leaderboard } from '../leaderboard/Leaderboard';
+import { BeNumberOne, PredictWinHero } from './PredictWin';
+import { WinnerPoll } from './WinnerPoll';
 import { BucketPicker } from './BucketPicker';
 import { NextOverPrediction } from './NextOverPrediction';
 
@@ -20,7 +22,10 @@ export function PredictTab() {
   return (
     <div className="columns-main">
       <div className="grid min-w-0 content-start gap-3">
-        <NextOverPrediction />
+        <PredictWinHero />
+        <div id="call-the-over" className="scroll-mt-32">
+          <NextOverPrediction />
+        </div>
         {/* How both innings have flowed, over by over — read the game, then call the next one. */}
         <InningsCompare kind="batting" />
         <InningsCompare kind="bowling" />
@@ -44,7 +49,9 @@ export function PredictTab() {
         <MyPredictions match={match} />
       </div>
       <div className="column-side">
+        <WinnerPoll />
         <Leaderboard />
+        <BeNumberOne />
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ export function Dialog({ title, wide = false, onClose, children }: Props) {
         onClose();
       }}
       onPointerDown={(event) => event.target === event.currentTarget && onClose()}
-      className={`panel m-auto ${wide ? 'w-[min(42rem,calc(100vw-2rem))]' : 'w-[min(26rem,calc(100vw-2rem))]'} text-ink shadow-[0_40px_90px_-30px_rgba(0,8,30,0.95)]`}
+      className={`panel m-auto rounded-bowl border-azure/30 ${wide ? 'w-[min(42rem,calc(100vw-2rem))]' : 'w-[min(26rem,calc(100vw-2rem))]'} text-ink shadow-[0_40px_90px_-30px_rgba(0,8,30,0.95)]`}
     >
       <div className="p-6">
         <div className="mb-1 flex items-start justify-between gap-4">

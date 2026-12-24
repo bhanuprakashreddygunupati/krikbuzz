@@ -8,6 +8,7 @@ import { useMatch } from '../../context/MatchContext';
 import { useStickToBottom } from '../../hooks/useStickToBottom';
 import { ApiError, api } from '../../services/api';
 import type { Answer } from '../../services/types';
+import aiRobot from '../../assets/ai-robot.png';
 import { AtTheCrease } from '../scoreboard/AtTheCrease';
 import { RunsPerOver } from '../scoreboard/RunsPerOver';
 
@@ -69,10 +70,18 @@ export function AskTab({ conversation, onChange }: Props) {
             className="chat-anchor flex h-full flex-col overflow-y-auto overscroll-contain px-4 pb-4"
           >
           {conversation.length === 0 && (
-            <p className="max-w-prose pt-1 text-soft">
-              Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and what
-              each over went for.
-            </p>
+            <div className="flex items-start gap-4 pt-1">
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-extrabold">
+                  Ask the Match AI <span className="block text-[13px] font-bold text-soft">Your Cricket Assistant</span>
+                </p>
+                <p className="mt-2 max-w-prose text-soft">
+                  Answers come from the live scorecard: scores, batting and bowling figures, wickets, partnerships and
+                  what each over went for.
+                </p>
+              </div>
+              <img src={aiRobot} alt="" aria-hidden className="art-screen -mt-1 w-24 shrink-0 max-sm:w-20" />
+            </div>
           )}
           <div aria-live="polite" className="grid gap-5">
             {conversation.map((exchange) => (
@@ -102,7 +111,7 @@ export function AskTab({ conversation, onChange }: Props) {
               type="button"
               disabled={asking}
               onClick={() => void ask(question)}
-              className="h-9 shrink-0 rounded-board border border-control px-3 font-medium transition-colors enabled:hover:border-ink disabled:text-soft"
+              className="suggest-chip shrink-0 disabled:text-soft"
             >
               {question}
             </button>

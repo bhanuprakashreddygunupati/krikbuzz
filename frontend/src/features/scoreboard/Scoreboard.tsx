@@ -1,4 +1,5 @@
 import { BallChip } from '../../components/BallChip';
+import { TeamBadge } from '../../components/Brand';
 import { useLive, useMatch } from '../../context/MatchContext';
 import { overName, rate } from '../../services/format';
 import { BALLS_PER_OVER, teamOf } from '../../services/matchState';
@@ -22,6 +23,7 @@ export function Scoreboard() {
       {/* Phones: two compact lines */}
       <div className="px-4 py-2.5 md:hidden" aria-hidden>
         <div className="flex items-baseline gap-2">
+          <TeamBadge code={batting.shortName} />
           <span className="text-lg font-bold font-stretch-semi-expanded">{batting.shortName}</span>
           <span className="text-[28px]/8 font-bold tabular-nums">
             {score.runs}/{score.wickets}
@@ -41,8 +43,11 @@ export function Scoreboard() {
 
       <div className="mx-auto hidden max-w-[88rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 px-6 py-3 md:grid lg:gap-10">
         <div>
-          <p className="mb-1.5 flex items-baseline justify-between gap-4">
-            <span className="text-xl font-bold font-stretch-expanded">{batting.name}</span>
+          <p className="mb-1.5 flex items-center justify-between gap-4">
+            <span className="flex items-center gap-2.5 text-xl font-bold font-stretch-expanded">
+              <TeamBadge code={batting.shortName} large />
+              {batting.name}
+            </span>
             <span className="text-soft tabular-nums">{score.overs} overs</span>
           </p>
           <span className="text-[52px] lg:text-[60px]">
@@ -57,7 +62,10 @@ export function Scoreboard() {
         </div>
 
         <div className="self-start text-right">
-          <p className="mb-1.5 text-xl font-bold font-stretch-expanded">{fielding.name}</p>
+          <p className="mb-1.5 flex items-center justify-end gap-2.5 text-xl font-bold font-stretch-expanded">
+            {fielding.name}
+            <TeamBadge code={fielding.shortName} large />
+          </p>
           {theirs ? (
             <>
               <p className="text-3xl font-bold tabular-nums">

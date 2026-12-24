@@ -5,6 +5,7 @@ import { BigEventOverlay } from '../components/EventOverlay';
 import { CheerPicker } from '../components/CheerPicker';
 import { SupportPrompt } from '../components/SupportPrompt';
 import { Button } from '../components/Button';
+import crowdBanner from '../assets/crowd-banner.png';
 import { MatchProvider, useLive, useMatch } from '../context/MatchContext';
 import { useToast } from '../context/ToastContext';
 import { AskTab, type Exchange } from '../features/ask-match/AskTab';
@@ -13,6 +14,8 @@ import { ChatTab } from '../features/chat/ChatTab';
 import { CommentaryTab } from '../features/commentary/CommentaryTab';
 import { LiveCommentary } from '../features/commentary/LiveCommentary';
 import { Leaderboard } from '../features/leaderboard/Leaderboard';
+import { WinnerPoll } from '../features/predictions/WinnerPoll';
+import { MatchInfo } from '../features/scoreboard/MatchInfo';
 import { NextOverPrediction } from '../features/predictions/NextOverPrediction';
 import { PredictTab } from '../features/predictions/PredictTab';
 import { AtTheCrease } from '../features/scoreboard/AtTheCrease';
@@ -101,18 +104,36 @@ function LoadedMatch({ tab }: { tab: string }) {
   );
 }
 
+/** The ground at night, with the fixture written across it — the mockup's stadium card. */
+function StadiumBanner() {
+  const match = useMatch();
+  return (
+    <section aria-label="The ground" className="vibes min-h-40 max-md:hidden">
+      <img src={crowdBanner} alt="" aria-hidden className="absolute inset-0 size-full object-cover" />
+      <div className="relative z-10 flex h-full flex-col justify-end gap-0.5 p-4">
+        <p className="text-[12.5px] font-bold tracking-wide text-sky uppercase">{match.format} • Match {match.cycle}</p>
+        <p className="text-lg font-extrabold">{match.venue}</p>
+        <p className="text-[13px] font-medium text-soft">{match.title}</p>
+      </div>
+    </section>
+  );
+}
+
 /** Two columns side by side. On phones they become one, in the order that matters while a ball is being bowled. */
 function Overview() {
   return (
     <>
       <div className="columns-main max-md:flex max-md:flex-col">
         <div className="grid min-w-0 content-start gap-3 max-md:contents">
+          <StadiumBanner />
           <AtTheCrease />
           <RecentBalls />
+          <MatchInfo className="max-md:order-2" />
           <LiveCommentary className="max-md:order-1" />
         </div>
         <div className="column-side max-md:contents">
           <NextOverPrediction />
+          <WinnerPoll className="max-md:order-2" />
           <RunsPerOver className="max-md:order-2" />
           <Leaderboard top={5} className="max-md:order-2" />
         </div>

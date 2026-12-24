@@ -1,45 +1,122 @@
-import { Link } from 'react-router-dom';
+import { BarChart3, Home, Play, Trophy, UserRound, Users } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useOptionalLive } from '../context/MatchContext';
 import { SoundToggle } from '../components/SoundToggle';
+import { Brand } from '../components/Brand';
 
-/** The name of the site, which match this is, whether it is live, and the account. */
+/** The broadcast bar of the arena: brand, section pills, match search and the fan's own corner. */
 export function TopBar() {
   const match = useOptionalLive((state) => state.match);
   const { user, signOut, requireSignIn } = useAuth();
+  const { pathname } = useLocation();
+  const onMatch = pathname.startsWith('/matches/');
   return (
     <header className="top-bar safe-top sticky top-0 z-40">
-      <div className="mx-auto flex h-14 max-w-[88rem] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:px-6">
-        <Link to="/" className="flex shrink-0 items-center gap-2 py-2 text-lg font-extrabold font-stretch-expanded sm:text-xl">
-          <span className="size-2.5 rounded-full bg-live shadow-[0_0_12px_color-mix(in_srgb,var(--color-live)_70%,transparent)]" />
-          Krikbuzz
-        </Link>
-        <LiveBadge />
+      <div className="mx-auto flex h-16 max-w-[88rem] items-center gap-3 px-3 sm:px-4 md:px-6">
+        <Brand />
+        <MainNav pathname={pathname} />
+        {onMatch && <LiveBadge />}
         {match && (
-          <p className="truncate text-soft max-md:hidden">
+          <p className="truncate text-soft max-2xl:hidden">
             {match.title}, {match.format} at {match.venue}
           </p>
         )}
         <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
+          <MatchSearch />
           <SoundToggle />
           {user ? (
             <>
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold text-sky">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-raised text-sm font-bold text-sky max-sm:hidden">
                 {user.name.slice(0, 1).toUpperCase()}
               </span>
-              <span className="truncate font-medium max-sm:hidden">{user.name}</span>
+              <span className="truncate font-medium max-md:hidden">{user.name}</span>
               <button type="button" onClick={signOut} className="h-10 shrink-0 font-medium text-soft hover:text-ink">
                 Sign out
               </button>
             </>
           ) : (
-            <button type="button" onClick={() => void requireSignIn()} className="h-9 shrink-0 rounded-full border border-line px-4 font-bold hover:border-live hover:text-live">
+            <button type="button" onClick={() => void requireSignIn()} className="signin-btn">
+              <UserRound size={17} aria-hidden />
               Sign in
             </button>
           )}
         </div>
       </div>
     </header>
+  );
+}
+
+const NAV = [
+  { to: '/', label: 'Home', icon: Home, current: (path: string, hash: string) => path === '/' && hash !== '#matches' },
+  { to: '/#matches', label: 'Matches', icon: Trophy, current: (path: string, hash: string) => path === '/' && hash === '#matches' },
+  { to: '/matches/demo', label: 'Live', icon: Play, current: (path: string) => path === '/matches/demo' },
+  { to: '/matches/demo/predict', label: 'Predictions', icon: BarChart3, current: (path: string) => path.endsWith('/predict') },
+  { to: '/matches/demo/fans', label: 'Fan Zone', icon: Users, current: (path: string) => path.endsWith('/fans') },
+];
+
+/** The five sections of the site, as in the mockup. Hidden on phones, where the bottom bar takes over. */
+function MainNav({ pathname }: { pathname: string }) {
+  const { hash } = useLocation();
+  return (
+    <nav aria-label="Main" className="ml-2 hidden lg:block">
+      <ul className="flex items-center gap-1">
+        {NAV.map(({ to, label, icon: Icon, current }) => (
+          <li key={label}>
+            <Link to={to} aria-current={current(pathname, hash) ? 'page' : undefined} className="nav-pill">
+              <Icon size={16} aria-hidden />
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Search filters the home cards as you type; from anywhere else it takes you home with the same words. */
+function MatchSearch() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const [text, setText] = useState(params.get('q') ?? '');
+  const atHome = pathname === '/';
+
+  function type(value: string) {
+    setText(value);
+    if (atHome) {
+      if (value) {
+        setParams({ q: value }, { replace: true });
+      } else {
+        setParams({}, { replace: true });
+      }
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!atHome) {
+      navigate(text ? `/?q=${encodeURIComponent(text)}` : '/');
+    }
+  }
+
+  return (
+    <form role="search" onSubmit={submit} className="max-md:hidden">
+      <label htmlFor="match-search" className="sr-only">
+        Search matches
+      </label>
+      <input
+        id="match-search"
+        type="search"
+        value={text}
+        onChange={(event) => type(event.target.value)}
+        placeholder="Search matches…"
+        autoComplete="off"
+        enterKeyHint="search"
+        className="search-box"
+      />
+    </form>
   );
 }
 

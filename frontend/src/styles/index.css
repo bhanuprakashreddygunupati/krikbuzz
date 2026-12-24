@@ -1,31 +1,45 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/pacifico';
 
 @theme {
   --font-sans: 'Archivo Variable', Arial, sans-serif;
+  --font-script: 'Pacifico', 'Brush Script MT', cursive;
 
   /* Only these colours exist. Green means live or active, orange means a wicket or trouble; nothing else uses them.
      Royal blue and sky are the hero-visual family from the sample design. */
   --color-*: initial;
-  --color-ground: #010a1c;
-  --color-board: #051231;
-  --color-panel: #071737;
-  --color-raised: #0a2c5c;
-  --color-plate: #10306b;
-  --color-line: #12244a;
-  --color-control: #5470ab;
+  --color-white: #ffffff;
+  --color-ground: #01102b;
+  --color-board: #05183d;
+  --color-panel: #072050;
+  --color-raised: #0b2f6e;
+  --color-plate: #103a86;
+  --color-line: #14306b;
+  --color-control: #5b7fc0;
   --color-ink: #f5f8ff;
   --color-soft: #a7b7d6;
   --color-live: #1bf56f;
   --color-event: #ff8a2a;
   --color-royal: #00429f;
   --color-sky: #95c8fe;
-  --color-deep: #00174a;
+  --color-deep: #001b57;
+  --color-sun: #ffd60a;
+  --color-azure: #2f7df6;
+  --color-grape: #7c3aed;
+  --color-grape-lit: #a855f7;
 
   --radius-*: initial;
   --radius-board: 4px;
-  --radius-plate: 12px;
-  --radius-bowl: 20px;
+  --radius-plate: 16px;
+  --radius-bowl: 24px;
+  --radius-tile: 18px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
 
   --animate-pop: pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --animate-arrive: arrive 240ms ease-out both;
@@ -83,7 +97,8 @@
     overflow-x: clip;
     /* Stadium light: soft royal washes and a whisper of grain behind everything. */
     background-image:
-      radial-gradient(85% 55% at 88% -12%, color-mix(in srgb, var(--color-royal) 32%, transparent), transparent 62%),
+      radial-gradient(85% 55% at 88% -12%, color-mix(in srgb, var(--color-royal) 44%, transparent), transparent 62%),
+      radial-gradient(60% 40% at 50% -14%, color-mix(in srgb, var(--color-azure) 16%, transparent), transparent 60%),
       radial-gradient(70% 45% at -12% 12%, color-mix(in srgb, var(--color-deep) 85%, transparent), transparent 58%),
       radial-gradient(58% 42% at 108% 74%, color-mix(in srgb, var(--color-live) 6%, transparent), transparent 62%),
       radial-gradient(52% 38% at 30% 118%, color-mix(in srgb, var(--color-royal) 22%, transparent), transparent 66%),
@@ -205,11 +220,6 @@
       radial-gradient(120% 90% at 82% 18%, color-mix(in srgb, var(--color-event) 26%, transparent), transparent 55%),
       radial-gradient(110% 100% at 30% 90%, color-mix(in srgb, var(--color-live) 12%, transparent), transparent 52%),
       linear-gradient(142deg, var(--color-deep) 0%, var(--color-royal) 62%, color-mix(in srgb, var(--color-royal) 55%, var(--color-sky)) 100%);
-  }
-  .hero-art {
-    @apply absolute inset-0 size-full object-cover;
-    mix-blend-mode: luminosity;
-    opacity: 0.72;
   }
   /* Two slow lights breathe across the artwork. */
   .hero-stage::after {
@@ -857,6 +867,473 @@
     letter-spacing: -0.02em;
     text-shadow: 0 0 55px color-mix(in srgb, currentColor 55%, transparent);
     animation: event-pop 0.5s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  }
+
+  /* ==== The broadcast redesign ============================================ */
+
+  /* The brand: heavy italic Krikbuzz and a green LIVE pill with its own yellow ball. */
+  .brand {
+    @apply flex shrink-0 items-center gap-2 py-2 font-extrabold italic tracking-tight text-ink;
+    font-stretch: 112%;
+    line-height: 1;
+  }
+  .brand-live {
+    @apply relative inline-flex items-center rounded-full px-2.5 py-1 text-[0.72em] not-italic;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 82%, white), var(--color-live) 60%, color-mix(in srgb, var(--color-live) 80%, var(--color-azure)));
+    color: var(--color-ground);
+    letter-spacing: 0.04em;
+    box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--color-live) 70%, transparent);
+  }
+  .brand-live::before {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    margin-right: 0.35em;
+    border-radius: 999px;
+    background: var(--color-sun);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--color-sun) 80%, transparent);
+  }
+
+  /* Navigation pills of the broadcast bar; the current one is solid green. */
+  .nav-pill {
+    @apply inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] font-bold whitespace-nowrap text-soft transition-colors;
+  }
+  .nav-pill:hover {
+    @apply text-ink;
+    background: color-mix(in srgb, var(--color-raised) 60%, transparent);
+  }
+  .nav-pill[aria-current='page'] {
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 85%, white), var(--color-live) 65%);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-live) 80%, transparent);
+  }
+
+  /* The search box of the mockups: a deep rounded well with a quiet edge. */
+  .search-box {
+    @apply h-10 w-44 rounded-full border border-line px-4 text-[14px] text-ink outline-none transition-all xl:w-56;
+    background: color-mix(in srgb, var(--color-ground) 72%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent) inset;
+  }
+  .search-box::placeholder {
+    color: var(--color-soft);
+  }
+  .search-box:focus {
+    border-color: color-mix(in srgb, var(--color-azure) 80%, var(--color-ink));
+    box-shadow: 0 0 18px -4px color-mix(in srgb, var(--color-azure) 60%, transparent);
+  }
+
+  /* The blue Sign In pill of the mockups. */
+  .signin-btn {
+    @apply inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[15px] font-bold text-white transition-transform;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-azure) 92%, white), var(--color-azure) 55%, color-mix(in srgb, var(--color-azure) 78%, var(--color-royal)));
+    box-shadow:
+      0 12px 26px -10px color-mix(in srgb, var(--color-azure) 70%, transparent),
+      0 1px 0 color-mix(in srgb, white 35%, transparent) inset;
+  }
+  .signin-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+  }
+
+  /* Brush-script display words, like "Cricket Lives Here!". */
+  .script-word {
+    font-family: var(--font-script);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--color-sun);
+    text-shadow:
+      0 3px 0 color-mix(in srgb, var(--color-ground) 55%, transparent),
+      0 0 34px color-mix(in srgb, var(--color-sun) 30%, transparent);
+  }
+  .script-white {
+    color: var(--color-ink);
+    text-shadow: 0 3px 0 color-mix(in srgb, var(--color-ground) 60%, transparent);
+  }
+
+  /* A brush stroke under the script words. */
+  .brush-stroke {
+    display: block;
+    width: 72%;
+    height: 0.55em;
+    margin-top: 0.1em;
+    color: var(--color-sun);
+  }
+
+  /* The hero broadcast card of the home mockup. */
+  .live-hero {
+    @apply relative overflow-hidden rounded-bowl border;
+    border-color: color-mix(in srgb, var(--color-azure) 34%, var(--color-line));
+    background:
+      radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color-azure) 26%, transparent), transparent 55%),
+      radial-gradient(70% 90% at 0% 100%, color-mix(in srgb, var(--color-royal) 55%, transparent), transparent 60%),
+      linear-gradient(150deg, var(--color-panel), color-mix(in srgb, var(--color-board) 88%, var(--color-royal)));
+    box-shadow:
+      0 34px 80px -32px color-mix(in srgb, var(--color-azure) 55%, transparent),
+      0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent) inset;
+  }
+
+  /* The green LIVE lozenge that sits on the broadcast card. */
+  .live-badge {
+    @apply inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-extrabold tracking-wide;
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 85%, white), var(--color-live) 60%);
+    box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--color-live) 85%, transparent);
+  }
+  .live-badge::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 999px;
+    background: var(--color-ground);
+    animation: live-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.72); opacity: 0.55; }
+  }
+
+  /* The big broadcast score. */
+  .hero-score {
+    font-size: clamp(2.6rem, 5.6vw, 4.2rem);
+    font-weight: 800;
+    font-stretch: 116%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-shadow: 0 18px 46px rgba(0, 8, 30, 0.65);
+  }
+
+  /* The chase line: "India need 54 runs from 45 balls", numbers picked out in yellow. */
+  .chase-line {
+    @apply inline-flex items-baseline gap-1 rounded-full px-4 py-2 text-[15px] font-bold;
+    background: color-mix(in srgb, var(--color-live) 13%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 30%, transparent) inset;
+  }
+  .chase-line strong {
+    color: var(--color-sun);
+    font-weight: 800;
+  }
+
+  /* Recent-ball dots under the score, as in the mockup. */
+  .ball-dot {
+    @apply inline-grid size-8 place-items-center rounded-full text-[13px] font-bold tabular-nums;
+    background: color-mix(in srgb, var(--color-raised) 70%, var(--color-ground));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent) inset;
+    color: var(--color-ink);
+  }
+  .ball-dot[data-tone='four'] {
+    background: color-mix(in srgb, var(--color-azure) 30%, var(--color-ground));
+    box-shadow: 0 0 0 1.5px var(--color-azure) inset;
+    color: var(--color-sky);
+  }
+  .ball-dot[data-tone='six'] {
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 80%, white), var(--color-live));
+    color: var(--color-ground);
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-live) 80%, transparent);
+  }
+  .ball-dot[data-tone='wicket'] {
+    background: var(--color-event);
+    color: var(--color-ground);
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--color-event) 80%, transparent);
+  }
+
+  /* The orange call to action of the broadcast hero. */
+  .cta-orange {
+    @apply relative inline-flex h-12 items-center justify-center gap-2 overflow-hidden rounded-full px-7 text-[16px] font-extrabold transition-transform;
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-event) 72%, white), var(--color-event) 55%, color-mix(in srgb, var(--color-event) 82%, #b34a00));
+    box-shadow:
+      0 16px 36px -12px color-mix(in srgb, var(--color-event) 65%, transparent),
+      0 1px 0 color-mix(in srgb, white 45%, transparent) inset;
+  }
+  .cta-orange:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+  .cta-orange:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* The azure action of the Ask AI and Sign In cards. */
+  .cta-azure {
+    @apply relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-extrabold text-white transition-transform;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-azure) 88%, white), var(--color-azure) 60%, color-mix(in srgb, var(--color-azure) 75%, var(--color-royal)));
+    box-shadow:
+      0 14px 32px -12px color-mix(in srgb, var(--color-azure) 70%, transparent),
+      0 1px 0 color-mix(in srgb, white 35%, transparent) inset;
+  }
+  .cta-azure:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.07);
+  }
+  .cta-azure:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* The yellow pill of the mockups ("Explore More", "Be the #1 Fan"). */
+  .cta-sun {
+    @apply relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden rounded-full px-6 text-[15px] font-extrabold transition-transform;
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-sun) 80%, white), var(--color-sun) 60%, color-mix(in srgb, var(--color-sun) 78%, #b38600));
+    box-shadow:
+      0 14px 32px -12px color-mix(in srgb, var(--color-sun) 55%, transparent),
+      0 1px 0 color-mix(in srgb, white 55%, transparent) inset;
+  }
+  .cta-sun:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+  .cta-sun:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  /* Filter row of the mockups: All / Live / Upcoming / Finished. */
+  .filter-pill {
+    @apply inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[14px] font-bold text-soft transition-colors;
+    background: color-mix(in srgb, var(--color-board) 82%, transparent);
+  }
+  .filter-pill:hover {
+    @apply text-ink;
+    border-color: var(--color-control);
+  }
+  .filter-pill[aria-pressed='true'] {
+    color: var(--color-ground);
+    border-color: transparent;
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 85%, white), var(--color-live) 65%);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-live) 80%, transparent);
+  }
+
+  /* The glowing blue-tinted tiles of the home grid. */
+  .tile {
+    @apply relative flex min-w-0 flex-col overflow-hidden rounded-tile border p-4;
+    border-color: color-mix(in srgb, var(--color-azure) 26%, var(--color-line));
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-azure) 9%, transparent), transparent 42%),
+      color-mix(in srgb, var(--color-panel) 92%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent) inset,
+      0 24px 52px -30px rgba(0, 8, 30, 0.95);
+  }
+  .tile-head {
+    @apply mb-3 flex items-center gap-2;
+  }
+  .tile-head h2,
+  .tile-head h3 {
+    @apply mr-auto flex items-center gap-2 text-[17px] font-extrabold;
+    font-stretch: 108%;
+  }
+  .tile-icon {
+    @apply grid size-7 shrink-0 place-items-center rounded-lg;
+    background: color-mix(in srgb, var(--color-azure) 24%, transparent);
+    color: var(--color-sky);
+  }
+  .tile-icon-green {
+    background: color-mix(in srgb, var(--color-live) 22%, transparent);
+    color: var(--color-live);
+  }
+  .tile-icon-sun {
+    background: color-mix(in srgb, var(--color-sun) 20%, transparent);
+    color: var(--color-sun);
+  }
+  .view-all {
+    @apply inline-flex shrink-0 items-center gap-1 text-[13px] font-bold text-sky transition-colors hover:text-ink;
+  }
+
+  /* The green live-match tile. */
+  .tile-live {
+    border-color: color-mix(in srgb, var(--color-live) 42%, var(--color-line));
+    background:
+      radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--color-live) 26%, transparent), transparent 60%),
+      linear-gradient(180deg, color-mix(in srgb, var(--color-live) 10%, transparent), transparent 50%),
+      color-mix(in srgb, var(--color-panel) 92%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-live) 22%, transparent) inset,
+      0 26px 60px -30px color-mix(in srgb, var(--color-live) 55%, transparent);
+  }
+  .tile-live .tile-icon {
+    background: color-mix(in srgb, var(--color-live) 24%, transparent);
+    color: var(--color-live);
+  }
+
+  /* The purple predict tile. */
+  .tile-purple {
+    border-color: color-mix(in srgb, var(--color-grape-lit) 45%, var(--color-line));
+    background:
+      radial-gradient(130% 110% at 100% 0%, color-mix(in srgb, var(--color-grape-lit) 40%, transparent), transparent 58%),
+      linear-gradient(160deg, var(--color-grape), color-mix(in srgb, var(--color-grape) 55%, var(--color-ground)) 90%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-grape-lit) 30%, transparent) inset,
+      0 26px 60px -28px color-mix(in srgb, var(--color-grape) 75%, transparent);
+  }
+  .tile-purple .tile-icon {
+    background: color-mix(in srgb, white 16%, transparent);
+    color: white;
+  }
+  .bucket-pill {
+    @apply inline-flex h-9 flex-1 items-center justify-center rounded-full text-[14px] font-extrabold text-white transition-all;
+    background: color-mix(in srgb, var(--color-grape-lit) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, white 22%, transparent) inset;
+  }
+  .bucket-pill:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-grape-lit) 85%, transparent);
+    transform: translateY(-1px);
+  }
+  .bucket-pill[aria-pressed='true'] {
+    color: var(--color-ground);
+    background: var(--color-sun);
+    box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--color-sun) 80%, transparent);
+  }
+  .bucket-pill:disabled:not([aria-pressed='true']) {
+    opacity: 0.55;
+  }
+
+  /* Countdown chips of the upcoming fixtures: "1d 8h 12m". */
+  .count-chip {
+    @apply grid shrink-0 place-items-center rounded-xl px-2.5 py-1.5 text-center text-[12px] leading-tight font-extrabold tabular-nums;
+    color: var(--color-sky);
+    background: color-mix(in srgb, var(--color-azure) 20%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-azure) 35%, transparent) inset;
+  }
+
+  /* Team code badges: IND, AUS, ENG… each side in its own colours. */
+  .team-badge {
+    @apply inline-grid shrink-0 place-items-center rounded-lg font-extrabold;
+    width: 2.35rem;
+    height: 1.9rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    box-shadow:
+      0 4px 12px -4px rgba(0, 8, 30, 0.8),
+      0 0 0 1px color-mix(in srgb, white 18%, transparent) inset;
+  }
+  .team-badge-lg {
+    width: 3.1rem;
+    height: 2.4rem;
+    font-size: 0.85rem;
+    border-radius: 0.8rem;
+  }
+
+  /* Generated art melts into the card: the dark backdrop disappears, the subject stays. */
+  .art-screen {
+    mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(115% 115% at 55% 45%, black 52%, transparent 84%);
+    mask-image: radial-gradient(115% 115% at 55% 45%, black 52%, transparent 84%);
+  }
+
+  /* Avatar dots for fans on the leaderboard and in the chat. */
+  .avatar-dot {
+    @apply inline-grid shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white;
+    width: 1.9rem;
+    height: 1.9rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, white 22%, transparent) inset;
+  }
+
+  /* The winner-poll bar: green against blue, as in the mockup. */
+  .poll-track {
+    @apply relative h-3 overflow-hidden rounded-full;
+    background: color-mix(in srgb, var(--color-azure) 75%, var(--color-ground));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 12%, transparent) inset;
+  }
+  .poll-fill {
+    @apply absolute inset-y-0 left-0 rounded-full;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-live) 80%, white), var(--color-live));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-live) 60%, transparent);
+    transition: width 700ms cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+  .vote-btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-[14px] font-extrabold transition-transform;
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 85%, white), var(--color-live) 62%);
+    box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--color-live) 80%, transparent);
+  }
+  .vote-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+  .vote-side {
+    @apply flex flex-1 flex-col items-center gap-1.5 rounded-xl border border-line px-3 py-2.5 font-bold transition-colors;
+    background: color-mix(in srgb, var(--color-raised) 36%, transparent);
+  }
+  .vote-side:hover:not(:disabled) {
+    border-color: var(--color-control);
+  }
+  .vote-side[aria-pressed='true'] {
+    border-color: var(--color-live);
+    background: color-mix(in srgb, var(--color-live) 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 40%, transparent) inset;
+  }
+
+  /* Suggested questions under the AI assistant. */
+  .suggest-chip {
+    @apply inline-flex items-center rounded-full border px-3.5 py-2 text-left text-[13.5px] font-bold text-sky transition-colors;
+    border-color: color-mix(in srgb, var(--color-azure) 45%, var(--color-line));
+    background: color-mix(in srgb, var(--color-azure) 14%, transparent);
+  }
+  .suggest-chip:hover {
+    @apply text-ink;
+    background: color-mix(in srgb, var(--color-azure) 28%, transparent);
+    border-color: var(--color-azure);
+  }
+
+  /* The vibes banner of the home mockup. */
+  .vibes {
+    @apply relative overflow-hidden rounded-tile border;
+    border-color: color-mix(in srgb, var(--color-azure) 30%, var(--color-line));
+    box-shadow: 0 26px 60px -30px color-mix(in srgb, var(--color-azure) 60%, transparent);
+  }
+  .vibes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-ground) 30%, transparent), color-mix(in srgb, var(--color-ground) 78%, transparent));
+  }
+
+  /* Broadcast stat chips under the hero. */
+  .stat-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-line px-4 py-1.5 text-[13.5px] font-bold text-soft;
+    background: color-mix(in srgb, var(--color-board) 80%, transparent);
+  }
+  .stat-chip b {
+    @apply text-ink tabular-nums;
+    font-stretch: 110%;
+  }
+
+  /* The home footer, like the mockup: brand, links, socials, sign-off. */
+  .footer-link {
+    @apply text-[14px] font-bold text-soft transition-colors hover:text-ink;
+  }
+  .social-dot {
+    @apply grid size-9 place-items-center rounded-full text-soft transition-colors;
+    background: color-mix(in srgb, var(--color-raised) 55%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 10%, transparent) inset;
+  }
+  .social-dot:hover {
+    @apply text-ink;
+    background: color-mix(in srgb, var(--color-azure) 30%, transparent);
+  }
+
+  /* The active match tab is a solid green pill, as in the mockups. */
+  .tab-link[aria-current] {
+    color: var(--color-ground);
+    background: linear-gradient(150deg, color-mix(in srgb, var(--color-live) 85%, white), var(--color-live) 65%);
+    box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-live) 85%, transparent);
+    text-shadow: none;
+  }
+  .tab-link[aria-current]::after {
+    display: none;
+  }
+
+  /* Info rows: label left, fact right — venue, toss, run rates. */
+  .info-row {
+    @apply flex items-baseline justify-between gap-3 border-t border-line/70 py-2 text-[14.5px] first:border-t-0;
+  }
+  .info-row dt {
+    @apply shrink-0 font-medium text-soft;
+  }
+  .info-row dd {
+    @apply m-0 text-right font-bold text-ink tabular-nums;
   }
 }
 
