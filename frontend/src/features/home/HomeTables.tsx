@@ -7,6 +7,9 @@ import { type Fixture, fixtureDate, seriesSchedules } from '../../services/fixtu
 import { RATING_FORMATS, type RatingFormat, type RatingRow, ratingBoard } from '../../services/ratings';
 
 const TOP_PLAYERS = 10;
+
+/** The ratings board that follows each format. ICC tournaments are rated on the ODI board; the IPL has none yet. */
+export const CORNER_RATING: Partial<Record<Corner, RatingFormat>> = { t20: 'T20I', icc: 'ODI', test: 'Test' };
 const TH = 'px-2.5 py-2 text-left text-[11.5px] font-extrabold tracking-wide text-soft uppercase whitespace-nowrap';
 const TH_NUM = `${TH} text-right`;
 const TD = 'border-t border-line/60 px-2.5 py-2.5 text-[13.5px]';

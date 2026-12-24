@@ -7,8 +7,8 @@ import { Notice } from '../components/Notice';
 import { TopBar } from '../pages/TopBar';
 import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
-import { SeriesSchedules } from '../features/matches/SeriesSchedules';
-import { RatingsTable } from '../features/home/HomeTables';
+import { type Corner, SeriesSchedules } from '../features/matches/SeriesSchedules';
+import { CORNER_RATING, RatingsTable } from '../features/home/HomeTables';
 import { resultLinesOf, useNow } from '../features/home/tiles';
 import { api } from '../services/api';
 import { type Fixture, fixtureDate, type ResultLine, upcomingFixtures } from '../services/fixtures';
@@ -39,6 +39,7 @@ export function MatchesPage() {
   const results = mergeRecordLines(resultLinesOf(detail), book ?? []);
   const [openFixture, setOpenFixture] = useState<Fixture | null>(null);
   const [openRecord, setOpenRecord] = useState<ResultLine | null>(null);
+  const [corner, setCorner] = useState<Corner>('t20');
 
   return (
     <div className="flex page-min flex-col">
@@ -122,12 +123,16 @@ export function MatchesPage() {
             </span>
             Series &amp; schedules
           </h2>
-          <SeriesSchedules now={now} onPick={setOpenFixture} />
+          <SeriesSchedules now={now} onPick={setOpenFixture} corner={corner} onCornerChange={setCorner} />
         </section>
 
         {/* --- Player ratings: every format, re-ranked as matches end -------------------- */}
         <section aria-label="Player ratings" className="mb-8">
-          <RatingsTable matchId="demo" />
+          {CORNER_RATING[corner] ? (
+            <RatingsTable key={corner} matchId="demo" initialFormat={CORNER_RATING[corner]} pinned />
+          ) : (
+            <p className="tile p-5 text-soft">IPL player ratings start the day the league lands.</p>
+          )}
         </section>
 
         {/* --- Past: every match record, one tap away ------------------------------------ */}
