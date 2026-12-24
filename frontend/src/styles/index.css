@@ -1230,6 +1230,26 @@
     box-shadow: 0 0 0 1.5px color-mix(in srgb, white 22%, transparent) inset;
   }
 
+  /* Chat words sit in bubbles: the crowd's on the left, your own in green on the right. */
+  .chat-bubble {
+    @apply break-words rounded-2xl rounded-bl-sm px-3.5 py-2 text-left text-[14.5px] text-ink;
+    background: color-mix(in srgb, var(--color-raised) 62%, var(--color-panel));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-ink) 8%, transparent) inset,
+      0 6px 16px -12px rgba(0, 8, 30, 0.9);
+  }
+  .chat-bubble-mine {
+    @apply rounded-2xl rounded-br-sm font-medium;
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-live) 30%, var(--color-raised)),
+      color-mix(in srgb, var(--color-live) 16%, var(--color-panel))
+    );
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-live) 38%, transparent) inset,
+      0 6px 16px -10px color-mix(in srgb, var(--color-live) 40%, transparent);
+  }
+
   /* The winner-poll bar: green against blue, as in the mockup. */
   .poll-track {
     @apply relative h-3 overflow-hidden rounded-full;

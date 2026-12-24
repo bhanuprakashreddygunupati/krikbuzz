@@ -1,5 +1,6 @@
 import { ArrowDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AvatarDot } from '../../components/Brand';
 import { Button } from '../../components/Button';
 import { Composer } from '../../components/Composer';
 import { Notice } from '../../components/Notice';
@@ -85,15 +86,25 @@ function Chat() {
             </li>
           )}
           {messages?.length === 0 && <li><Notice>It is quiet in here. Say something about the last over.</Notice></li>}
-          {messages?.map((message) => (
-            <li key={message.id} className="px-4 py-1.5">
-              <span className={`mr-2 font-bold ${message.userId === user?.id ? 'text-live' : ''}`}>{message.name}</span>
-              <time dateTime={message.timestamp} className="text-[13px] text-soft tabular-nums">
-                {clock(message.timestamp)}
-              </time>
-              <p className="max-w-prose break-words">{message.text}</p>
-            </li>
-          ))}
+          {messages?.map((message, index) => {
+            // Your own words sit on the right in green; everyone else answers from the left. No more
+            // hunting for what you typed.
+            const mine = user !== null && message.userId === user.id;
+            return (
+              <li key={message.id} className={`flex items-end gap-2 px-4 py-1.5 ${mine ? 'justify-end' : ''}`}>
+                {!mine && <AvatarDot name={message.name} index={index} />}
+                <div className={`grid max-w-[78%] min-w-0 gap-0.5 ${mine ? 'justify-items-end' : ''}`}>
+                  <p className={`flex items-baseline gap-2 text-[12.5px] ${mine ? 'flex-row-reverse' : ''}`}>
+                    <span className={`font-bold ${mine ? 'text-live' : 'text-soft'}`}>{mine ? 'You' : message.name}</span>
+                    <time dateTime={message.timestamp} className="text-soft tabular-nums">
+                      {clock(message.timestamp)}
+                    </time>
+                  </p>
+                  <p className={`chat-bubble ${mine ? 'chat-bubble-mine' : ''}`}>{message.text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
         {list.unseen && (
           <button
