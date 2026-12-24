@@ -48,9 +48,10 @@ export function TopBar() {
   );
 }
 
-const NAV = [
-  { to: '/', label: 'Home', icon: Home, current: (path: string, hash: string) => path === '/' && hash !== '#matches' },
-  { to: '/#matches', label: 'Matches', icon: Trophy, current: (path: string, hash: string) => path === '/' && hash === '#matches' },
+type NavItem = { to: string; label: string; icon: typeof Home; current: (path: string) => boolean };
+const NAV: NavItem[] = [
+  { to: '/', label: 'Home', icon: Home, current: (path: string) => path === '/' },
+  { to: '/matches', label: 'Matches', icon: Trophy, current: (path: string) => path === '/matches' },
   { to: '/matches/demo', label: 'Live', icon: Play, current: (path: string) => path === '/matches/demo' },
   { to: '/matches/demo/predict', label: 'Predictions', icon: BarChart3, current: (path: string) => path.endsWith('/predict') },
   { to: '/matches/demo/fans', label: 'Fan Zone', icon: Users, current: (path: string) => path.endsWith('/fans') },
@@ -58,13 +59,12 @@ const NAV = [
 
 /** The five sections of the site, as in the mockup. Hidden on phones, where the bottom bar takes over. */
 function MainNav({ pathname }: { pathname: string }) {
-  const { hash } = useLocation();
   return (
     <nav aria-label="Main" className="ml-2 hidden lg:block">
       <ul className="flex items-center gap-1">
         {NAV.map(({ to, label, icon: Icon, current }) => (
           <li key={label}>
-            <Link to={to} aria-current={current(pathname, hash) ? 'page' : undefined} className="nav-pill">
+            <Link to={to} aria-current={current(pathname) ? 'page' : undefined} className="nav-pill">
               <Icon size={16} aria-hidden />
               {label}
             </Link>
