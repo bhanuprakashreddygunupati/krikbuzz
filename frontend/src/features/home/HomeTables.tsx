@@ -18,8 +18,18 @@ const FORMAT_PILL = 'filter-pill';
  * The players, ranked: every format its own table, re-ranked from the books the moment a match in that format is
  * over — the points it earned and the change since its last game show right in the row.
  */
-export function RatingsTable({ matchId, initialFormat = 'T20I' }: { matchId: string; initialFormat?: RatingFormat }) {
-  const [format, setFormat] = useState<RatingFormat>(initialFormat);
+export function RatingsTable({
+  matchId,
+  initialFormat = 'T20I',
+  pinned = false,
+}: {
+  matchId: string;
+  initialFormat?: RatingFormat;
+  /** A format's own corner: the table stays on that format and shows no format switch. */
+  pinned?: boolean;
+}) {
+  const [chosen, setChosen] = useState<RatingFormat>(initialFormat);
+  const format = pinned ? initialFormat : chosen;
   const [showAll, setShowAll] = useState(false);
   const { data: book } = useRecordBook(matchId);
   const board = useMemo(() => ratingBoard(format, book ?? []), [format, book]);
@@ -37,22 +47,24 @@ export function RatingsTable({ matchId, initialFormat = 'T20I' }: { matchId: str
           </h2>
           <p className="text-[12.5px] font-medium text-soft">Re-ranked the moment a {format} match is over</p>
         </div>
-        <div role="group" aria-label="Rating format" className="flex flex-wrap gap-2">
-          {RATING_FORMATS.map((each) => (
-            <button
-              key={each}
-              type="button"
-              aria-pressed={format === each}
-              onClick={() => {
-                setFormat(each);
-                setShowAll(false);
-              }}
-              className={FORMAT_PILL}
-            >
-              {each}
-            </button>
-          ))}
-        </div>
+        {!pinned && (
+          <div role="group" aria-label="Rating format" className="flex flex-wrap gap-2">
+            {RATING_FORMATS.map((each) => (
+              <button
+                key={each}
+                type="button"
+                aria-pressed={format === each}
+                onClick={() => {
+                  setChosen(each);
+                  setShowAll(false);
+                }}
+                className={FORMAT_PILL}
+              >
+                {each}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       <div className="overflow-x-auto">
@@ -137,12 +149,16 @@ export function SeriesTable({
   now,
   onPick,
   initialCorner = 't20',
+  pinned = false,
 }: {
   now: Date;
   onPick: (fixture: Fixture) => void;
   initialCorner?: Corner;
+  /** A format's own corner: only that format's series and matches, with no format switch. */
+  pinned?: boolean;
 }) {
-  const [corner, setCorner] = useState<Corner>(initialCorner);
+  const [chosen, setChosen] = useState<Corner>(initialCorner);
+  const corner = pinned ? initialCorner : chosen;
   const rows = seriesSchedules(now)
     .filter((series) => series.kind === corner)
     .flatMap((series) => series.matches.map((fixture, index) => ({ series, fixture, index })));
@@ -160,20 +176,22 @@ export function SeriesTable({
           </h2>
           <p className="text-[12.5px] font-medium text-soft">Every fixture of the season, with its date and ground</p>
         </div>
-        <div role="group" aria-label="Series format" className="flex flex-wrap gap-2">
-          {CORNERS.map((each) => (
-            <button
-              key={each.id}
-              type="button"
-              aria-pressed={corner === each.id}
-              onClick={() => setCorner(each.id)}
-              className={FORMAT_PILL}
-            >
-              {each.name}
-              {each.id === 'ipl' && <span className="rounded-full bg-sun/20 px-2 py-0.5 text-[10.5px] font-extrabold text-sun uppercase">Soon</span>}
-            </button>
-          ))}
-        </div>
+        {!pinned && (
+          <div role="group" aria-label="Series format" className="flex flex-wrap gap-2">
+            {CORNERS.map((each) => (
+              <button
+                key={each.id}
+                type="button"
+                aria-pressed={corner === each.id}
+                onClick={() => setChosen(each.id)}
+                className={FORMAT_PILL}
+              >
+                {each.name}
+                {each.id === 'ipl' && <span className="rounded-full bg-sun/20 px-2 py-0.5 text-[10.5px] font-extrabold text-sun uppercase">Soon</span>}
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
       {corner === 'ipl' ? (

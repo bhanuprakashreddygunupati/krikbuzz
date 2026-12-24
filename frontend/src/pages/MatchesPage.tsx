@@ -8,6 +8,7 @@ import { TopBar } from '../pages/TopBar';
 import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
 import { SeriesSchedules } from '../features/matches/SeriesSchedules';
+import { RatingsTable } from '../features/home/HomeTables';
 import { resultLinesOf, useNow } from '../features/home/tiles';
 import { api } from '../services/api';
 import { type Fixture, fixtureDate, type ResultLine, upcomingFixtures } from '../services/fixtures';
@@ -122,6 +123,11 @@ export function MatchesPage() {
             Series &amp; schedules
           </h2>
           <SeriesSchedules now={now} onPick={setOpenFixture} />
+        </section>
+
+        {/* --- Player ratings: every format, re-ranked as matches end -------------------- */}
+        <section aria-label="Player ratings" className="mb-8">
+          <RatingsTable matchId="demo" />
         </section>
 
         {/* --- Past: every match record, one tap away ------------------------------------ */}
