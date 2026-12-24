@@ -100,7 +100,7 @@ export function seededHistory(): ResultLine[] {
       result: 'India Won by 6 Wickets',
       format: 'ODI',
       scores: [
-        { code: 'IND', runs: 267, wickets: 4, overs: '42.3' },
+        { code: 'IND', runs: 321, wickets: 4, overs: '46.3' },
         { code: 'AUS', runs: 320, wickets: 8, overs: '50.0' },
       ],
       venue: 'Narendra Modi Stadium, Ahmedabad',
@@ -115,7 +115,7 @@ export function seededHistory(): ResultLine[] {
       id: 'hist-nz-pak',
       title: 'NZ vs PAK',
       result: 'New Zealand Won by 14 Runs',
-      format: 'T20I',
+      format: 'ODI',
       scores: [
         { code: 'NZ', runs: 241, wickets: 7, overs: '50.0' },
         { code: 'PAK', runs: 227, wickets: 9, overs: '50.0' },
@@ -134,7 +134,7 @@ export function seededHistory(): ResultLine[] {
       result: 'England Won by 5 Wickets',
       format: 'ODI',
       scores: [
-        { code: 'ENG', runs: 312, wickets: 6, overs: '50.0' },
+        { code: 'ENG', runs: 312, wickets: 6, overs: '49.0' },
         { code: 'SA', runs: 311, wickets: 8, overs: '50.0' },
       ],
       venue: 'Lord’s, London',

@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { MatchesPage } from './pages/MatchesPage';
 import { MatchPage } from './pages/MatchPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RecordPage } from './pages/RecordPage';
 import { ApiError } from './services/api';
 
 const queries = new QueryClient({
@@ -33,6 +34,7 @@ export function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/matches" element={<MatchesPage />} />
+                <Route path="/matches/records/:recordId" element={<RecordPage />} />
                 <Route path="/matches/:matchId/:tab?" element={<MatchPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
