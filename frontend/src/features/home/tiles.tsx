@@ -105,7 +105,7 @@ export function LiveMatchTile({ match, detail }: { match: MatchSummary; detail: 
       </Link>
       <Link
         to={`/matches/${match.id}/commentary`}
-        className="mt-3 inline-flex items-center justify-center gap-2 text-[14px] font-extrabold text-ink transition-colors hover:text-live"
+        className="tap-link mt-3 inline-flex items-center justify-center gap-2 text-[14px] font-extrabold text-ink transition-colors hover:text-live"
       >
         <span className="grid size-6 place-items-center rounded-full bg-event text-ground" aria-hidden>
           <Radio size={13} />
@@ -319,7 +319,7 @@ export function LeaderboardTile({ matchId }: { matchId: string }) {
             type="button"
             aria-pressed={by === mode}
             onClick={() => setBy(mode)}
-            className={`-mb-px border-b-2 pb-1.5 text-[13.5px] font-bold transition-colors ${
+            className={`tap-link -mb-px border-b-2 pb-1.5 text-[13.5px] font-bold transition-colors ${
               by === mode ? 'border-live text-ink' : 'border-transparent text-soft hover:text-ink'
             }`}
           >
@@ -507,13 +507,13 @@ export function FanChatTile({ matchId }: { matchId: string }) {
           placeholder="Type a message…"
           autoComplete="off"
           enterKeyHint="send"
-          className="h-10 min-w-0 flex-1 rounded-full border border-line bg-ground/60 px-4 text-[14px] outline-none transition-colors placeholder:text-soft focus:border-azure"
+          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-ground/60 sm:h-10 px-4 text-[14px] outline-none transition-colors placeholder:text-soft focus:border-azure"
         />
         <button
           type="submit"
           aria-label="Post to the chat"
           disabled={post.isPending || !text.trim()}
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-azure text-white shadow-[0_10px_22px_-10px_color-mix(in_srgb,var(--color-azure)_80%,transparent)] transition-transform enabled:hover:-translate-y-0.5 disabled:opacity-50"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-azure text-white sm:size-10 shadow-[0_10px_22px_-10px_color-mix(in_srgb,var(--color-azure)_80%,transparent)] transition-transform enabled:hover:-translate-y-0.5 disabled:opacity-50"
         >
           <Send size={17} aria-hidden />
         </button>

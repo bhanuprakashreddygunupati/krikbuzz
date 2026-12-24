@@ -1484,3 +1484,21 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Phones: every tap target is at least 44px tall, the touch minimum. Desktop keeps its tighter sizes. */
+@media (max-width: 639px) {
+  .filter-pill,
+  .signin-btn,
+  .tap-link,
+  .view-all,
+  .footer-link {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .social-dot {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

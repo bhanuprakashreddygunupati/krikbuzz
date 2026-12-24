@@ -62,7 +62,7 @@ export function UpcomingAds({ fixtures, now, onPick }: Props) {
             type="button"
             onClick={() => setPaused((current) => !current)}
             aria-label={paused ? 'Resume the upcoming matches slideshow' : 'Pause the upcoming matches slideshow'}
-            className="grid size-8 place-items-center rounded-full border border-line text-soft transition-colors hover:text-ink"
+            className="grid size-11 place-items-center rounded-full border border-line text-soft transition-colors hover:text-ink sm:size-8"
           >
             {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
           </button>

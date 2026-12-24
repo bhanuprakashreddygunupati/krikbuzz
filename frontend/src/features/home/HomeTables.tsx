@@ -48,7 +48,7 @@ export function RatingsTable({
           <p className="text-[12.5px] font-medium text-soft">Re-ranked the moment a {format} match is over</p>
         </div>
         {!pinned && (
-          <div role="group" aria-label="Rating format" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Rating format" className="flex w-full flex-wrap gap-2 sm:w-auto">
             {RATING_FORMATS.map((each) => (
               <button
                 key={each}
@@ -100,7 +100,7 @@ export function RatingsTable({
           <button
             type="button"
             onClick={() => setShowAll((current) => !current)}
-            className="ml-auto font-extrabold text-sky transition-colors hover:text-ink"
+            className="tap-link ml-auto font-extrabold text-sky transition-colors hover:text-ink"
           >
             {showAll ? `Show top ${TOP_PLAYERS}` : `Show all ${board.rows.length} players`}
           </button>
@@ -177,7 +177,7 @@ export function SeriesTable({
           <p className="text-[12.5px] font-medium text-soft">Every fixture of the season, with its date and ground</p>
         </div>
         {!pinned && (
-          <div role="group" aria-label="Series format" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Series format" className="flex w-full flex-wrap gap-2 sm:w-auto">
             {CORNERS.map((each) => (
               <button
                 key={each.id}
@@ -220,7 +220,7 @@ export function SeriesTable({
                     <button
                       type="button"
                       onClick={() => onPick(fixture)}
-                      className="text-left font-bold text-sky transition-colors hover:text-ink"
+                      className="tap-link text-left font-bold text-sky transition-colors hover:text-ink"
                     >
                       {fixture.teams[0].name} vs {fixture.teams[1].name}
                     </button>

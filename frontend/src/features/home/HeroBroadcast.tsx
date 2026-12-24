@@ -12,7 +12,7 @@ type Slide = 'past' | 'present' | 'future';
 const SLIDES: readonly Slide[] = ['past', 'present', 'future'];
 const SLIDE_EVERY_MS = 5_000;
 const CONTROL =
-  'grid size-9 place-items-center rounded-full border border-line text-soft transition-colors hover:text-ink disabled:opacity-40';
+  'grid size-11 place-items-center rounded-full border border-line text-soft transition-colors hover:text-ink disabled:opacity-40 sm:size-9';
 
 interface Props {
   feed: HomeFeed | undefined;
@@ -214,7 +214,7 @@ function PresentSlide({ feed, featured, detail }: Pick<Props, 'feed' | 'featured
           <ArrowRight size={18} aria-hidden />
         </Link>
         {featured && (
-          <Link to={`/matches/${featured.id}/fans`} className="text-[15px] font-bold text-sky transition-colors hover:text-ink">
+          <Link to={`/matches/${featured.id}/fans`} className="tap-link text-[15px] font-bold text-sky transition-colors hover:text-ink">
             Join the Crowd
           </Link>
         )}
