@@ -370,7 +370,7 @@ export function PredictOverTile({ matchId, detail }: { matchId: string; detail: 
 /* ---- Fan chat -------------------------------------------------------------- */
 
 export function FanChatTile({ matchId }: { matchId: string }) {
-  const { requireSignIn } = useAuth();
+  const { user, requireSignIn } = useAuth();
   const queries = useQueryClient();
   const [text, setText] = useState('');
   const { data: messages = [] } = useQuery<ChatMessage[]>({
@@ -420,18 +420,32 @@ export function FanChatTile({ matchId }: { matchId: string }) {
       />
       <ul className="grid min-h-28 flex-1 content-start gap-2.5">
         {latest.length === 0 && <li className="text-[13.5px] text-soft">The stands are quiet — say the first word!</li>}
-        {latest.map((message, index) => (
-          <li key={message.id} className="flex items-start gap-2.5">
-            <AvatarDot name={message.name} index={index} />
-            <div className="min-w-0">
-              <p className="flex items-baseline gap-2">
-                <span className="truncate text-[13.5px] font-extrabold">{message.name}</span>
-                <span className="shrink-0 text-[11.5px] font-medium text-soft">{timeAgo(message.timestamp)}</span>
-              </p>
-              <p className="truncate text-[13.5px] text-ink/90">{message.text}</p>
-            </div>
-          </li>
-        ))}
+        {latest.map((message, index) => {
+          // Same rule as the full chat: your own words on the right, the crowd on the left.
+          const mine = user !== null && message.userId === user.id;
+          return mine ? (
+            <li key={message.id} className="flex justify-end">
+              <div className="grid max-w-[85%] justify-items-end gap-0.5">
+                <p className="flex flex-row-reverse items-baseline gap-2">
+                  <span className="text-[12.5px] font-extrabold text-live">You</span>
+                  <span className="text-[11.5px] font-medium text-soft">{timeAgo(message.timestamp)}</span>
+                </p>
+                <p className="chat-bubble chat-bubble-mine">{message.text}</p>
+              </div>
+            </li>
+          ) : (
+            <li key={message.id} className="flex items-start gap-2.5">
+              <AvatarDot name={message.name} index={index} />
+              <div className="min-w-0">
+                <p className="flex items-baseline gap-2">
+                  <span className="truncate text-[13.5px] font-extrabold">{message.name}</span>
+                  <span className="shrink-0 text-[11.5px] font-medium text-soft">{timeAgo(message.timestamp)}</span>
+                </p>
+                <p className="chat-bubble mt-0.5">{message.text}</p>
+              </div>
+            </li>
+          );
+        })}
       </ul>
       <form onSubmit={submit} className="mt-3 flex gap-2">
         <label htmlFor="home-chat" className="sr-only">
