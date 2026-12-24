@@ -119,7 +119,7 @@ function InfoDialog({ page, onClose }: { page: InfoPage; onClose: () => void }) 
           </p>
         ))}
         <form method="dialog" className="mt-5 text-right">
-          <button className="cta-secondary h-11 px-6 text-[15px]">Close</button>
+          <button type="submit" className="cta-secondary h-11 px-6 text-[15px]">Close</button>
         </form>
       </div>
     </dialog>
