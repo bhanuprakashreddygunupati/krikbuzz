@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, ChevronRight, Home as HomeIcon, LayoutGrid, MessageCircle, Play, Search, Trophy } from 'lucide-react';
-import { useState } from 'react';
+import {
+  BarChart3, ChevronRight, Globe, Home as HomeIcon, LayoutGrid, MessageCircle, Play, Search, Sparkles, Timer, Trophy, Zap,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
 import { HeroBroadcast } from '../features/home/HeroBroadcast';
 import { UpcomingAds } from '../features/home/UpcomingAds';
+import { RatingsTable, SeriesTable } from '../features/home/HomeTables';
+import { useRecordBook } from '../hooks/useRecordBook';
+import type { Corner } from '../features/matches/SeriesSchedules';
 import { HomeFooter } from '../features/home/HomeFooter';
 import {
   AskAiTile, FanChatTile, FixtureRows, LeaderboardTile, LiveMatchTile, PredictOverTile, ResultRows, ResultsTile,
@@ -14,11 +19,12 @@ import {
 } from '../features/home/tiles';
 import { api } from '../services/api';
 import { type Fixture, type ResultLine, upcomingFixtures } from '../services/fixtures';
-import { fetchRecordList, mergeRecordLines } from '../services/matchRecords';
+import { fetchRecordList, mergeRecordLines, newestFirst } from '../services/matchRecords';
+import type { RatingFormat } from '../services/ratings';
 import type { MatchStatus, MatchSummary } from '../services/types';
 import { TopBar } from './TopBar';
 
-const FILTERS = ['All', 'Live', 'Upcoming', 'Finished'] as const;
+const FILTERS = ['All', 'Live', 'Upcoming', 'Finished', 'T20', 'ICC', 'Test', 'IPL'] as const;
 type Filter = (typeof FILTERS)[number];
 
 const FILTER_ICONS: Record<Filter, typeof LayoutGrid> = {
@@ -26,6 +32,18 @@ const FILTER_ICONS: Record<Filter, typeof LayoutGrid> = {
   Live: Play,
   Upcoming: ChevronRight,
   Finished: Trophy,
+  T20: Zap,
+  ICC: Globe,
+  Test: Timer,
+  IPL: Sparkles,
+};
+
+/** The format filters open that format's own corner: its series and matches, and its player ratings. */
+const FORMAT_VIEWS: Partial<Record<Filter, { corner: Corner; rating?: RatingFormat }>> = {
+  T20: { corner: 't20', rating: 'T20I' },
+  ICC: { corner: 'icc', rating: 'ODI' },
+  Test: { corner: 'test', rating: 'Test' },
+  IPL: { corner: 'ipl' },
 };
 
 /**
@@ -53,8 +71,13 @@ export function HomePage() {
     queryKey: ['home', 'records', featured?.id ?? 'demo'],
     queryFn: () => fetchRecordList(featured?.id ?? 'demo'),
   });
+  const matchId = featured?.id ?? 'demo';
+  const { data: fullBook } = useRecordBook(matchId);
+  const past = useMemo(() => newestFirst(fullBook ?? []), [fullBook]);
 
-  const fixtures = upcomingFixtures(now).filter(
+  const allFixtures = upcomingFixtures(now);
+  const next = allFixtures[0];
+  const fixtures = allFixtures.filter(
     (fixture) =>
       !query ||
       fixture.series.toLowerCase().includes(query) ||
@@ -78,7 +101,15 @@ export function HomePage() {
       <TopBar />
       <main className="flex-1 max-sm:pb-16">
         <div className="mx-auto max-w-[88rem] px-4 pt-5 pb-4 md:px-6">
-          <HeroBroadcast feed={home} featured={featured} detail={detail} />
+          <HeroBroadcast
+            feed={home}
+            featured={featured}
+            detail={detail}
+            past={past}
+            next={next}
+            now={now}
+            onOpenFixture={setOpenFixture}
+          />
           <UpcomingAds fixtures={fixtures} now={now} onPick={setOpenFixture} />
           <StatStrip stats={home?.stats ?? []} live={featured?.status === 'LIVE'} />
         </div>
@@ -136,6 +167,7 @@ export function HomePage() {
 
           {!isLoading && !error && !nothing && (
             <HomeGrid
+              matchId={matchId}
               filter={filter}
               matches={shown}
               detail={detail}
@@ -160,6 +192,7 @@ export function HomePage() {
 }
 
 interface GridProps {
+  matchId: string;
   filter: Filter;
   matches: MatchSummary[];
   detail: Parameters<typeof HeroBroadcast>[0]['detail'];
@@ -174,7 +207,18 @@ interface GridProps {
 }
 
 /** The glowing tile grid of the mockup. Each filter shows more of its own corner of the game. */
-function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults, onFixture, onResult }: GridProps) {
+function HomeGrid({
+  matchId, filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults, onFixture, onResult,
+}: GridProps) {
+  const formatView = FORMAT_VIEWS[filter];
+  if (formatView) {
+    return (
+      <div key={filter} className="grid items-start gap-4 xl:grid-cols-2">
+        <SeriesTable now={now} onPick={onFixture} initialCorner={formatView.corner} />
+        {formatView.rating && <RatingsTable matchId={matchId} initialFormat={formatView.rating} />}
+      </div>
+    );
+  }
   if (filter === 'Upcoming') {
     return (
       <div className="tile">
@@ -213,6 +257,12 @@ function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, s
           </div>
         )}
       </div>
+      {filter === 'All' && (
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <RatingsTable matchId={matchId} />
+          <SeriesTable now={now} onPick={onFixture} />
+        </div>
+      )}
       <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.15fr_0.95fr_1.1fr]">
         {featured && <FanChatTile matchId={featured.id} />}
         {featured && <AskAiTile matchId={featured.id} />}
