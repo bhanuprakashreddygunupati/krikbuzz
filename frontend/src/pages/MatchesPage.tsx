@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarDays, CheckCheck, Radio } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCheck, LayoutList, Radio } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { TeamBadge } from '../components/Brand';
@@ -7,6 +7,7 @@ import { Notice } from '../components/Notice';
 import { TopBar } from '../pages/TopBar';
 import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
+import { SeriesSchedules } from '../features/matches/SeriesSchedules';
 import { resultLinesOf, useNow } from '../features/home/tiles';
 import { api } from '../services/api';
 import { type Fixture, fixtureDate, type ResultLine, upcomingFixtures } from '../services/fixtures';
@@ -28,6 +29,7 @@ export function MatchesPage() {
     refetchInterval: 15_000,
   });
   const fixtures = upcomingFixtures(now);
+  const comingUp = fixtures.slice(0, 6);
   const { data: book } = useQuery({
     queryKey: ['matches-hub', 'records', live?.id ?? 'demo'],
     queryFn: () => fetchRecordList(live?.id ?? 'demo'),
@@ -73,7 +75,7 @@ export function MatchesPage() {
             Coming up
           </h2>
           <ul className="stagger grid gap-3 md:grid-cols-2">
-            {fixtures.map((fixture) => (
+            {comingUp.map((fixture) => (
               <li key={fixture.id}>
                 <button
                   type="button"
@@ -103,6 +105,23 @@ export function MatchesPage() {
               </li>
             ))}
           </ul>
+          {fixtures.length > comingUp.length && (
+            <p className="mt-3 text-[13px] font-medium text-soft">
+              Showing the next {comingUp.length} of {fixtures.length} series openers — every series' full schedule is
+              just below.
+            </p>
+          )}
+        </section>
+
+        {/* --- Formats: T20, ICC and Test with their complete schedules, and the IPL soon ---- */}
+        <section aria-labelledby="formats-heading" className="mb-8">
+          <h2 id="formats-heading" className="mb-3 flex items-center gap-2 text-[19px] font-extrabold font-stretch-semi-expanded">
+            <span className="tile-icon tile-icon-teal grid size-8 place-items-center rounded-lg" aria-hidden>
+              <LayoutList size={17} />
+            </span>
+            Series &amp; schedules
+          </h2>
+          <SeriesSchedules now={now} onPick={setOpenFixture} />
         </section>
 
         {/* --- Past: every match record, one tap away ------------------------------------ */}
@@ -132,7 +151,7 @@ export function MatchesPage() {
                       </span>
                       <span className="mt-0.5 block text-[13px] font-bold text-live">{record.result}</span>
                       <span className="mt-0.5 block text-[12.5px] font-medium text-soft">
-                        {record.scores[0].runs}/{record.scores[0].wickets} ({record.scores[0].overs} ov) •{' '}
+                        {record.scores[0].overs ? `${record.scores[0].runs}/${record.scores[0].wickets} (${record.scores[0].overs} ov) • ` : ''}
                         {record.format}
                         {record.playedOn ? ` • ${record.playedOn}` : ''}
                       </span>
