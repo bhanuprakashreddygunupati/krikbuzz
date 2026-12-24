@@ -138,6 +138,8 @@ export interface PastResult {
   cycle: number;
   result: string;
   scores: { teamId: string; shortName: string; runs: number; wickets: number; overs: string }[];
+  /** When the last ball of that game was bowled. */
+  endedAt?: string;
 }
 
 /** The toss of the current game. The backend has always sent it; older cached answers may lack it. */

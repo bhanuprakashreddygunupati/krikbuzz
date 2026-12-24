@@ -149,18 +149,16 @@ export function FixtureRows({ fixtures, now, wide = false }: { fixtures: Fixture
   );
 }
 
-export function UpcomingTile({ fixtures, now, onViewAll }: { fixtures: Fixture[]; now: Date; onViewAll?: () => void }) {
+export function UpcomingTile({ fixtures, now }: { fixtures: Fixture[]; now: Date }) {
   return (
     <article className="tile">
       <TileHead
         icon={<CalendarDays size={16} />}
         title="Upcoming Matches"
         aside={
-          onViewAll && (
-            <button type="button" onClick={onViewAll} className="view-all">
-              View All <ArrowRight size={13} aria-hidden />
-            </button>
-          )
+          <Link to="/matches" className="view-all">
+            View All <ArrowRight size={13} aria-hidden />
+          </Link>
         }
       />
       <FixtureRows fixtures={fixtures.slice(0, 3)} now={now} />
@@ -171,7 +169,7 @@ export function UpcomingTile({ fixtures, now, onViewAll }: { fixtures: Fixture[]
 /* ---- Recent results ------------------------------------------------------- */
 
 export function resultLinesOf(detail: Match | undefined): ResultLine[] {
-  const real = (detail?.recentResults ?? []).map((past) => ({
+  const real: ResultLine[] = (detail?.recentResults ?? []).map((past) => ({
     id: `cycle-${past.cycle}`,
     title: past.scores.map((score) => score.shortName).join(' vs '),
     result: past.result,
@@ -182,13 +180,21 @@ export function resultLinesOf(detail: Match | undefined): ResultLine[] {
       wickets: score.wickets,
       overs: score.overs,
     })) as ResultLine['scores'],
+    venue: detail?.venue,
+    playedOn: past.endedAt
+      ? new Date(past.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      : undefined,
+    note: 'Played in the Krikbuzz Live arena — the scoreboard keeps the record.',
   }));
   const filled = [...real];
   for (const seeded of seededHistory()) {
     if (filled.length >= 3) {
       break;
     }
-    filled.push(seeded);
+    // The real cycles and the seeded story can tell the same fixture; never list it twice.
+    if (!filled.some((line) => line.title === seeded.title)) {
+      filled.push(seeded);
+    }
   }
   return filled.slice(0, 5);
 }
@@ -219,7 +225,7 @@ export function ResultRows({ results, wide = false }: { results: ResultLine[]; w
   );
 }
 
-export function ResultsTile({ results, onViewAll }: { results: ResultLine[]; onViewAll?: () => void }) {
+export function ResultsTile({ results }: { results: ResultLine[] }) {
   return (
     <article className="tile">
       <TileHead
@@ -227,11 +233,9 @@ export function ResultsTile({ results, onViewAll }: { results: ResultLine[]; onV
         tone="tile-icon-green"
         title="Recent Results"
         aside={
-          onViewAll && (
-            <button type="button" onClick={onViewAll} className="view-all">
-              View All <ArrowRight size={13} aria-hidden />
-            </button>
-          )
+          <Link to="/matches" className="view-all">
+            View All <ArrowRight size={13} aria-hidden />
+          </Link>
         }
       />
       <ResultRows results={results.slice(0, 3)} />

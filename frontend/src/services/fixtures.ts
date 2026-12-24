@@ -18,12 +18,19 @@ export interface Fixture {
   teams: [FixtureTeam, FixtureTeam];
 }
 
+/** One line of the results book, with everything we know about the match behind it. */
 export interface ResultLine {
   id: string;
   title: string;
   result: string;
   format: string;
   scores: [{ code: string; runs: number; wickets: number; overs: string }, { code: string; runs: number; wickets: number; overs: string }];
+  /** Where and when it was played, as far as the record knows. */
+  venue?: string;
+  playedOn?: string;
+  /** The names of the day, when the record has them. */
+  performers?: { label: string; value: string }[];
+  note?: string;
 }
 
 const HOUR_MS = 3_600_000;
@@ -96,6 +103,13 @@ export function seededHistory(): ResultLine[] {
         { code: 'IND', runs: 267, wickets: 4, overs: '42.3' },
         { code: 'AUS', runs: 320, wickets: 8, overs: '50.0' },
       ],
+      venue: 'Narendra Modi Stadium, Ahmedabad',
+      playedOn: '23 Dec 2026',
+      performers: [
+        { label: 'Top scorer', value: 'R Sharma 118* (94)' },
+        { label: 'Best bowler', value: 'M Starc 3/52' },
+      ],
+      note: 'A chase built on Sharma’s masterclass, sealed with 21 balls to spare.',
     },
     {
       id: 'hist-nz-pak',
@@ -106,6 +120,13 @@ export function seededHistory(): ResultLine[] {
         { code: 'NZ', runs: 241, wickets: 7, overs: '50.0' },
         { code: 'PAK', runs: 227, wickets: 9, overs: '50.0' },
       ],
+      venue: 'Eden Park, Auckland',
+      playedOn: '22 Dec 2026',
+      performers: [
+        { label: 'Top scorer', value: 'K Williamson 87 (71)' },
+        { label: 'Best bowler', value: 'T Boult 4/38' },
+      ],
+      note: 'Boult broke the middle order after Williamson set the platform.',
     },
     {
       id: 'hist-eng-sa',
@@ -116,6 +137,13 @@ export function seededHistory(): ResultLine[] {
         { code: 'ENG', runs: 312, wickets: 6, overs: '50.0' },
         { code: 'SA', runs: 311, wickets: 8, overs: '50.0' },
       ],
+      venue: 'Lord’s, London',
+      playedOn: '21 Dec 2026',
+      performers: [
+        { label: 'Top scorer', value: 'J Root 104 (119)' },
+        { label: 'Best bowler', value: 'K Rabada 3/61' },
+      ],
+      note: 'Root anchored the tightest chase of the series with an over to spare.',
     },
   ];
 }
@@ -124,6 +152,7 @@ export interface Countdown {
   days: number;
   hours: number;
   minutes: number;
+  seconds: number;
 }
 
 export function countdownTo(target: Date, now: Date = new Date()): Countdown {
@@ -132,6 +161,7 @@ export function countdownTo(target: Date, now: Date = new Date()): Countdown {
     days: Math.floor(left / (24 * HOUR_MS)),
     hours: Math.floor((left % (24 * HOUR_MS)) / HOUR_MS),
     minutes: Math.floor((left % HOUR_MS) / MINUTE_MS),
+    seconds: Math.floor((left % MINUTE_MS) / 1000),
   };
 }
 

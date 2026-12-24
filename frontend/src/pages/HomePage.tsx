@@ -132,7 +132,6 @@ export function HomePage() {
               fixtures={fixtures}
               results={results}
               now={now}
-              onFilter={setFilter}
               showFixtures={filter === 'All' || filter === 'Upcoming'}
               showResults={filter === 'All' || filter === 'Finished'}
             />
@@ -153,13 +152,12 @@ interface GridProps {
   fixtures: ReturnType<typeof upcomingFixtures>;
   results: ReturnType<typeof resultLinesOf>;
   now: Date;
-  onFilter(filter: Filter): void;
   showFixtures: boolean;
   showResults: boolean;
 }
 
 /** The glowing tile grid of the mockup. Each filter shows more of its own corner of the game. */
-function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, onFilter, showFixtures, showResults }: GridProps) {
+function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults }: GridProps) {
   if (filter === 'Upcoming') {
     return (
       <div className="tile">
@@ -189,10 +187,8 @@ function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, o
     <div className="grid gap-4">
       <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1fr_1fr_1.05fr]">
         {liveMatches[0] && <LiveMatchTile match={liveMatches[0]} detail={detail} />}
-        {showFixtures && fixtures.length > 0 && (
-          <UpcomingTile fixtures={fixtures} now={now} onViewAll={() => onFilter('Upcoming')} />
-        )}
-        {showResults && results.length > 0 && <ResultsTile results={results} onViewAll={() => onFilter('Finished')} />}
+        {showFixtures && fixtures.length > 0 && <UpcomingTile fixtures={fixtures} now={now} />}
+        {showResults && results.length > 0 && <ResultsTile results={results} />}
         {featured && (
           <div className="grid content-start gap-4">
             <LeaderboardTile matchId={featured.id} />

@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ReminderWatcher } from './components/ReminderWatcher';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { HomePage } from './pages/HomePage';
+import { MatchesPage } from './pages/MatchesPage';
 import { MatchPage } from './pages/MatchPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ApiError } from './services/api';
@@ -25,10 +27,12 @@ export function App() {
     <ErrorBoundary>
       <QueryClientProvider client={queries}>
         <ToastProvider>
+          <ReminderWatcher />
           <AuthProvider>
             <BrowserRouter>
               <Routes>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/matches" element={<MatchesPage />} />
                 <Route path="/matches/:matchId/:tab?" element={<MatchPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
