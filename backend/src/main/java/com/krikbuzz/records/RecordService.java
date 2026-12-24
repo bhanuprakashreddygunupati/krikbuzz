@@ -116,8 +116,12 @@ public class RecordService {
     }
 
     private static boolean mentionsTrouble(String q) {
-        return q.contains("trouble") || q.contains("struggle") || q.contains("dismiss") || q.contains("out")
-                || q.contains("weakness") || q.contains("facing");
+        if (q.contains("trouble") || q.contains("struggle") || q.contains("dismiss") || q.contains("weakness")
+                || q.contains("facing")) {
+            return true;
+        }
+        // "out" only as a word of its own — "about" must not count.
+        return List.of(q.split("\\W+")).contains("out");
     }
 
     /** Which bowler has the wood on a batter — the question the students of the game keep asking. */

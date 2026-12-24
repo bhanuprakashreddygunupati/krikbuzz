@@ -735,7 +735,7 @@ export function answerFromRecord(record: FullRecord, question: string): RecordAn
   if (q.includes('commentary') || q.includes('over ')) {
     return answer(commentaryAnswer(record, q));
   }
-  if (['trouble', 'struggle', 'dismiss', ' weak', 'facing'].some((word) => q.includes(word)) || q.includes(' out')) {
+  if (['trouble', 'struggle', 'dismiss', 'weak', 'facing'].some((word) => q.includes(word)) || /\bout\b/.test(q)) {
     return answer(troubleAnswer(record, q));
   }
   if (q.includes('most wicket') || q.includes('best bowler') || q.includes('wicket taker')) {

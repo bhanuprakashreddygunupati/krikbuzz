@@ -86,7 +86,8 @@ class RecordsTest extends IntegrationTest {
         assertThat(answer.get("source").asText()).isEqualTo("RECORD");
         assertThat(answer.get("facts")).isNotEmpty();
 
-        ResponseEntity<JsonNode> empty = get(matchPath + "/records/" + id + "/ask?q=%20", null);
+        // An empty question mark and all: the parameter is present but blank.
+        ResponseEntity<JsonNode> empty = get(matchPath + "/records/" + id + "/ask?q=", null);
         assertThat(empty.getStatusCode().value()).isEqualTo(400);
         assertThat(empty.getBody().get("error").asText()).isEqualTo("QUESTION_EMPTY");
     }
