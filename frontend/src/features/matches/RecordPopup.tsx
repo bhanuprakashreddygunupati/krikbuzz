@@ -60,6 +60,16 @@ export function RecordPopup({ record, matchId, onClose }: { record: ResultLine; 
 
         {record.note && <p className="text-center text-[13.5px] text-soft">{record.note}</p>}
 
+        <Link
+          to={`/matches/records/${encodeURIComponent(record.id)}`}
+          state={{ line: record, matchId }}
+          className="cta-orange justify-center"
+          onClick={onClose}
+          aria-label={`Open the full record of ${record.title}`}
+        >
+          Open the full record <ArrowRight size={16} aria-hidden />
+        </Link>
+
         {matchId && (
           <Link to={`/matches/${matchId}`} className="cta-azure justify-center" onClick={onClose}>
             Watch the next one live <ArrowRight size={16} aria-hidden />

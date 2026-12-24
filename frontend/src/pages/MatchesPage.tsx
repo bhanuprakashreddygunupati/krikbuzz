@@ -10,7 +10,56 @@ import { RecordPopup } from '../features/matches/RecordPopup';
 import { resultLinesOf, useNow } from '../features/home/tiles';
 import { api } from '../services/api';
 import { type Fixture, fixtureDate, type ResultLine, upcomingFixtures } from '../services/fixtures';
+import { fetchRecordList, type RecordSummaryLine } from '../services/matchRecords';
 import type { Match, MatchSummary } from '../services/types';
+
+/** One record from the books, dressed as a hub card. */
+function recordLine(summary: RecordSummaryLine): ResultLine | null {
+  const [first, second] = summary.teams;
+  if (!first || !second) {
+    return null;
+  }
+  return {
+    id: summary.id,
+    title: `${first.name} vs ${second.name}`,
+    result: summary.result,
+    format: summary.format,
+    scores: [
+      { code: first.shortName, runs: first.runs ?? 0, wickets: first.wickets ?? 0, overs: first.overs ?? '' },
+      { code: second.shortName, runs: second.runs ?? 0, wickets: second.wickets ?? 0, overs: second.overs ?? '' },
+    ],
+    venue: summary.venue,
+    playedOn: summary.endedAt
+      ? new Date(summary.endedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+      : undefined,
+    performers: summary.manOfTheMatch ? [{ label: 'Player of the match', value: summary.manOfTheMatch }] : undefined,
+  };
+}
+
+/** The fullest books first — every match with a complete record — then whatever else the scoreboard remembers. */
+function mergeResultLines(base: ResultLine[], summaries: RecordSummaryLine[]): ResultLine[] {
+  const merged: ResultLine[] = [];
+  const seen = new Set<string>();
+  const covered = new Set(base.map((line) => `${line.title}|${line.result}`));
+  for (const summary of summaries) {
+    const line = recordLine(summary);
+    if (!line || seen.has(line.id) || base.some((each) => each.id === line.id)) {
+      continue;
+    }
+    if (covered.has(`${line.title}|${line.result}`)) {
+      continue;
+    }
+    seen.add(line.id);
+    merged.push(line);
+  }
+  for (const line of base) {
+    if (!seen.has(line.id)) {
+      seen.add(line.id);
+      merged.push(line);
+    }
+  }
+  return merged.slice(0, 8);
+}
 
 /**
  * The matches hub: the game on right now up front and centre, the fixtures still to come with a
@@ -27,7 +76,12 @@ export function MatchesPage() {
     refetchInterval: 15_000,
   });
   const fixtures = upcomingFixtures(now);
-  const results = resultLinesOf(detail);
+  const { data: book } = useQuery({
+    queryKey: ['matches-hub', 'records', live?.id ?? 'demo'],
+    queryFn: () => fetchRecordList(live?.id ?? 'demo'),
+    enabled: true,
+  });
+  const results = mergeResultLines(resultLinesOf(detail), book ?? []);
   const [openFixture, setOpenFixture] = useState<Fixture | null>(null);
   const [openRecord, setOpenRecord] = useState<ResultLine | null>(null);
 

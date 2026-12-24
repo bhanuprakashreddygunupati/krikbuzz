@@ -1355,6 +1355,58 @@
   .info-row dd {
     @apply m-0 text-right font-bold text-ink tabular-nums;
   }
+
+  /* The match record books: scorecards and duel tables kept calm and readable. */
+  .record-table {
+    @apply w-full border-collapse text-left text-[13.5px];
+  }
+  .record-table th {
+    @apply border-b border-line px-2.5 py-2 text-[12px] font-bold tracking-wide text-soft uppercase;
+  }
+  .record-table td {
+    @apply border-b border-line/40 px-2.5 py-2 align-middle;
+  }
+  .record-table tbody tr:nth-child(odd) td {
+    background: color-mix(in srgb, var(--color-board) 46%, transparent);
+  }
+  .record-table .num {
+    @apply text-right tabular-nums;
+  }
+
+  /* An award line of the record summary: trophy, medal, and the name. */
+  .award-row {
+    @apply flex items-center gap-3 rounded-xl bg-board/45 px-3 py-2.5;
+  }
+  .award-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-lg;
+  }
+
+  /* The over.ball chip in front of every commentary line. */
+  .over-chip {
+    @apply inline-flex h-7 min-w-12 items-center justify-center rounded-full px-2 text-[12.5px] font-extrabold text-sky tabular-nums;
+    background: color-mix(in srgb, var(--color-azure) 16%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-azure) 34%, transparent) inset;
+  }
+
+  /* How a batter fared against a bowler, said in three words. */
+  .duel-flag {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-extrabold whitespace-nowrap;
+  }
+  .duel-trouble {
+    color: var(--color-event);
+    background: color-mix(in srgb, var(--color-event) 16%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-event) 40%, transparent) inset;
+  }
+  .duel-bright {
+    color: var(--color-live);
+    background: color-mix(in srgb, var(--color-live) 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-live) 36%, transparent) inset;
+  }
+  .duel-even {
+    @apply text-soft;
+    background: color-mix(in srgb, var(--color-raised) 52%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent) inset;
+  }
 }
 
 @utility no-scrollbar {
