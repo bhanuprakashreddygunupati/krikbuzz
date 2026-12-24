@@ -3,6 +3,8 @@ import { BarChart3, ChevronRight, Home as HomeIcon, LayoutGrid, MessageCircle, P
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { FixturePopup } from '../features/matches/FixturePopup';
+import { RecordPopup } from '../features/matches/RecordPopup';
 import { HeroBroadcast } from '../features/home/HeroBroadcast';
 import { HomeFooter } from '../features/home/HomeFooter';
 import {
@@ -10,7 +12,8 @@ import {
   resultLinesOf, UpcomingTile, useNow, VibesBanner,
 } from '../features/home/tiles';
 import { api } from '../services/api';
-import { upcomingFixtures } from '../services/fixtures';
+import { type Fixture, type ResultLine, upcomingFixtures } from '../services/fixtures';
+import { fetchRecordList, mergeRecordLines } from '../services/matchRecords';
 import type { MatchStatus, MatchSummary } from '../services/types';
 import { TopBar } from './TopBar';
 
@@ -34,6 +37,8 @@ export function HomePage() {
   const [params] = useSearchParams();
   const query = (params.get('q') ?? '').trim().toLowerCase();
   const [filter, setFilter] = useState<Filter>('All');
+  const [openFixture, setOpenFixture] = useState<Fixture | null>(null);
+  const [openRecord, setOpenRecord] = useState<ResultLine | null>(null);
   const now = useNow();
   const matches = home?.matches ?? [];
   const featured = matches.find((match) => match.status === 'LIVE' || match.status === 'INNINGS_BREAK') ?? matches[0];
@@ -43,6 +48,10 @@ export function HomePage() {
     enabled: featured !== undefined,
     refetchInterval: 15_000,
   });
+  const { data: book } = useQuery({
+    queryKey: ['home', 'records', featured?.id ?? 'demo'],
+    queryFn: () => fetchRecordList(featured?.id ?? 'demo'),
+  });
 
   const fixtures = upcomingFixtures(now).filter(
     (fixture) =>
@@ -50,7 +59,7 @@ export function HomePage() {
       fixture.series.toLowerCase().includes(query) ||
       fixture.teams.some((team) => team.name.toLowerCase().includes(query) || team.code.toLowerCase().includes(query)),
   );
-  const results = resultLinesOf(detail).filter(
+  const results = mergeRecordLines(resultLinesOf(detail), book ?? []).filter(
     (result) => !query || result.title.toLowerCase().includes(query) || result.result.toLowerCase().includes(query),
   );
   const shown = matches.filter(
@@ -134,12 +143,16 @@ export function HomePage() {
               now={now}
               showFixtures={filter === 'All' || filter === 'Upcoming'}
               showResults={filter === 'All' || filter === 'Finished'}
+              onFixture={setOpenFixture}
+              onResult={setOpenRecord}
             />
           )}
         </section>
       </main>
       <HomeFooter />
       <HomeBottomNav matchId={featured?.id} />
+      {openFixture && <FixturePopup fixture={openFixture} onClose={() => setOpenFixture(null)} />}
+      {openRecord && <RecordPopup record={openRecord} matchId={featured?.id} onClose={() => setOpenRecord(null)} />}
     </div>
   );
 }
@@ -150,20 +163,22 @@ interface GridProps {
   detail: Parameters<typeof HeroBroadcast>[0]['detail'];
   featured: MatchSummary | undefined;
   fixtures: ReturnType<typeof upcomingFixtures>;
-  results: ReturnType<typeof resultLinesOf>;
+  results: ResultLine[];
   now: Date;
   showFixtures: boolean;
   showResults: boolean;
+  onFixture: (fixture: Fixture) => void;
+  onResult: (result: ResultLine) => void;
 }
 
 /** The glowing tile grid of the mockup. Each filter shows more of its own corner of the game. */
-function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults }: GridProps) {
+function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, showFixtures, showResults, onFixture, onResult }: GridProps) {
   if (filter === 'Upcoming') {
     return (
       <div className="tile">
         <h2 className="mb-3 text-[17px] font-extrabold">Upcoming Matches</h2>
         {fixtures.length > 0 ? (
-          <FixtureRows fixtures={fixtures} now={now} wide />
+          <FixtureRows fixtures={fixtures} now={now} wide onPick={onFixture} />
         ) : (
           <p className="py-4 text-soft">No fixture matches your search.</p>
         )}
@@ -175,7 +190,7 @@ function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, s
       <div className="tile">
         <h2 className="mb-3 text-[17px] font-extrabold">Recent Results</h2>
         {results.length > 0 ? (
-          <ResultRows results={results} wide />
+          <ResultRows results={results} wide onPick={onResult} />
         ) : (
           <p className="py-4 text-soft">No result matches your search.</p>
         )}
@@ -187,8 +202,8 @@ function HomeGrid({ filter, matches, detail, featured, fixtures, results, now, s
     <div className="grid gap-4">
       <div className="stagger grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-[1.05fr_1fr_1fr_1.05fr]">
         {liveMatches[0] && <LiveMatchTile match={liveMatches[0]} detail={detail} />}
-        {showFixtures && fixtures.length > 0 && <UpcomingTile fixtures={fixtures} now={now} />}
-        {showResults && results.length > 0 && <ResultsTile results={results} />}
+        {showFixtures && fixtures.length > 0 && <UpcomingTile fixtures={fixtures} now={now} onPick={onFixture} />}
+        {showResults && results.length > 0 && <ResultsTile results={results} onPick={onResult} />}
         {featured && (
           <div className="grid content-start gap-4">
             <LeaderboardTile matchId={featured.id} />
