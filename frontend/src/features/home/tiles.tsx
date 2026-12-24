@@ -210,15 +210,12 @@ export function resultLinesOf(detail: Match | undefined): ResultLine[] {
   }));
   const filled = [...real];
   for (const seeded of seededHistory()) {
-    if (filled.length >= 3) {
-      break;
-    }
     // The real cycles and the seeded story can tell the same fixture; never list it twice.
-    if (!filled.some((line) => line.title === seeded.title)) {
+    if (!filled.some((line) => line.title === seeded.title || line.result === seeded.result)) {
       filled.push(seeded);
     }
   }
-  return filled.slice(0, 5);
+  return filled.slice(0, 8);
 }
 
 export function ResultRows({ results, wide = false, onPick }: {
@@ -241,12 +238,14 @@ export function ResultRows({ results, wide = false, onPick }: {
               </p>
               <p className="mt-0.5 truncate text-[12.5px] font-bold text-live">{result.result}</p>
             </div>
-            <p className="shrink-0 text-right">
-              <span className="block text-[16px] font-extrabold tabular-nums">
-                {result.scores[0].runs}/{result.scores[0].wickets}
-              </span>
-              <span className="block text-[12px] font-medium text-soft tabular-nums">({result.scores[0].overs} ov)</span>
-            </p>
+            {result.scores[0].overs && (
+              <p className="shrink-0 text-right">
+                <span className="block text-[16px] font-extrabold tabular-nums">
+                  {result.scores[0].runs}/{result.scores[0].wickets}
+                </span>
+                <span className="block text-[12px] font-medium text-soft tabular-nums">({result.scores[0].overs} ov)</span>
+              </p>
+            )}
           </>
         );
         return (

@@ -64,7 +64,7 @@ export function FixturePopup({ fixture, onClose }: { fixture: Fixture; onClose()
           </div>
           <div className="info-row">
             <dt className="flex items-center gap-2"><Timer size={15} aria-hidden className="text-sky" /> Series</dt>
-            <dd>{fixture.series} • {fixture.format}</dd>
+            <dd>{fixture.label ? `${fixture.label} • ` : ''}{fixture.series} • {fixture.format}</dd>
           </div>
         </dl>
 

@@ -131,6 +131,8 @@ const N = {
   root: 'J Root', brook: 'H Brook', butler: 'J Buttler', stokes: 'B Stokes', archer: 'J Archer', rashid: 'A Rashid',
   rabada: 'K Rabada', dekock: 'Q de Kock', markram: 'A Markram', klaasen: 'H Klaasen', jansen: 'M Jansen',
   maphaka: 'K Maphaka', ava: 'A Yadav',
+  hope: 'S Hope', pooran: 'N Pooran', powell: 'R Powell', joseph: 'A Joseph', motie: 'G Motie',
+  hasaranga: 'W Hasaranga', nissanka: 'P Nissanka', mendis: 'K Mendis', shanaka: 'D Shanaka',
 } as const;
 
 const INDIA: RecordTeamRef = { id: 'ind', name: 'India', shortName: 'IND' };
@@ -139,6 +141,8 @@ const NEW_ZEALAND: RecordTeamRef = { id: 'nz', name: 'New Zealand', shortName: '
 const PAKISTAN: RecordTeamRef = { id: 'pak', name: 'Pakistan', shortName: 'PAK' };
 const ENGLAND: RecordTeamRef = { id: 'eng', name: 'England', shortName: 'ENG' };
 const SOUTH_AFRICA: RecordTeamRef = { id: 'sa', name: 'South Africa', shortName: 'SA' };
+const WEST_INDIES_TEAM: RecordTeamRef = { id: 'wi', name: 'West Indies', shortName: 'WI' };
+const SRI_LANKA_TEAM: RecordTeamRef = { id: 'sl', name: 'Sri Lanka', shortName: 'SL' };
 
 function bat(name: string, dismissal: string, runs: number, balls: number, fours: number, sixes: number): RecordBattingRow {
   return { name, dismissal, runs, balls, fours, sixes, out: dismissal !== NOT_OUT };
@@ -176,6 +180,95 @@ function book(
 ): FullRecord {
   return { id, matchId: 'demo', title, format, venue, endedAt, result, tossText, teams, innings, manOfTheMatch,
     manOfTheSeries, pitch, weather, commentary, matchups };
+}
+
+function historicAustraliaSouthAfrica(): FullRecord {
+  return book(
+    'hist-aus-sa', 'AUS vs SA', 'T20I', 'Melbourne Cricket Ground', '2026-12-20T14:35:00Z',
+    'Australia Won by 24 Runs', 'South Africa won the toss and chose to field', [AUSTRALIA, SOUTH_AFRICA],
+    [
+      inningsCard(1, AUSTRALIA, SOUTH_AFRICA, 186, 6, '20',
+        [
+          bat(N.head, 'c de Kock b Rabada', 74, 49, 8, 3),
+          bat(N.warner, 'b Jansen', 21, 15, 3, 1),
+          bat(N.smith, 'c Klaasen b Jansen', 28, 22, 2, 1),
+          bat(N.maxwell, 'b Rabada', 32, 17, 2, 3),
+          bat(N.inglis, NOT_OUT, 18, 12, 1, 1),
+          bat(N.stoinis, 'c de Kock b Maphaka', 6, 4, 0, 1),
+          bat(N.cummins, NOT_OUT, 4, 1, 1, 0),
+        ],
+        [
+          bowl(N.rabada, '4.0', 0, 28, 2), bowl(N.jansen, '4.0', 0, 34, 2), bowl(N.maphaka, '4.0', 0, 39, 1),
+          bowl(N.markram, '4.0', 0, 36, 0),
+        ]),
+      inningsCard(2, SOUTH_AFRICA, AUSTRALIA, 162, 8, '20',
+        [
+          bat(N.dekock, 'c Inglis b Cummins', 39, 27, 4, 2),
+          bat(N.markram, 'b Zampa', 24, 20, 2, 1),
+          bat(N.klaasen, 'c Head b Zampa', 31, 18, 1, 3),
+          bat(N.jansen, 'b Starc', 12, 9, 1, 1),
+          bat(N.rabada, NOT_OUT, 15, 11, 1, 1),
+        ],
+        [
+          bowl(N.starc, '4.0', 0, 31, 1), bowl(N.cummins, '4.0', 0, 29, 1), bowl(N.zampa, '4.0', 0, 30, 3),
+          bowl(N.hazlewood, '4.0', 1, 24, 2),
+        ]),
+    ],
+    N.head, null, PITCH_BELTER, WEATHER_CLEAR,
+    [
+      line(1, 2, 1, 'Head pulls Maphaka into the second tier — the MCG roar carries down the river.'),
+      line(1, 9, 4, 'Head reaches fifty off 30 balls and South Africa are already hunting the ball.'),
+      line(1, 19, 3, '186 for 6. Maxwell’s cameo and Head’s powerplay have set a furnace.'),
+      line(2, 6, 2, 'de Kock answers with a savage pull, but Cummins has the last laugh next over.'),
+      line(2, 12, 0, 'Zampa slides one through Klaasen — the one wicket Australia truly feared.'),
+      line(2, 19, 5, 'Australia win by 24 runs, and the series stays alive going to Adelaide.'),
+    ],
+    [
+      duel(N.head, N.rabada, 12, 16, 2, 1, 1), duel(N.dekock, N.cummins, 9, 8, 1, 0, 1),
+      duel(N.klaasen, N.zampa, 8, 9, 0, 1, 1), duel(N.markram, N.zampa, 7, 5, 1, 0, 1),
+    ],
+  );
+}
+
+function historicWestIndiesSriLanka(): FullRecord {
+  return book(
+    'hist-wi-sl', 'WI vs SL', 'T20I', 'Kensington Oval, Bridgetown', '2026-12-19T22:00:00Z',
+    'West Indies Won by 5 Wickets', 'West Indies won the toss and chose to field', [WEST_INDIES_TEAM, SRI_LANKA_TEAM],
+    [
+      inningsCard(1, SRI_LANKA_TEAM, WEST_INDIES_TEAM, 154, 7, '20',
+        [
+          bat(N.nissanka, 'c Hope b Joseph', 41, 33, 4, 1),
+          bat(N.mendis, 'b Motie', 28, 25, 2, 1),
+          bat(N.shanaka, 'c Powell b Joseph', 24, 18, 1, 1),
+          bat(N.hasaranga, NOT_OUT, 21, 12, 1, 2),
+        ],
+        [
+          bowl(N.joseph, '4.0', 0, 24, 2), bowl(N.motie, '4.0', 0, 27, 1), bowl(N.powell, '2.0', 0, 19, 0),
+        ]),
+      inningsCard(2, WEST_INDIES_TEAM, SRI_LANKA_TEAM, 158, 5, '19.1',
+        [
+          bat(N.hope, 'c Mendis b Shanaka', 32, 28, 3, 0),
+          bat(N.pooran, NOT_OUT, 66, 38, 4, 5),
+          bat(N.powell, 'b Hasaranga', 27, 16, 1, 3),
+        ],
+        [
+          bowl(N.hasaranga, '4.0', 0, 29, 1), bowl(N.shanaka, '3.1', 0, 30, 1), bowl(N.mendis, '2.0', 0, 21, 0),
+        ]),
+    ],
+    N.pooran, null, PITCH_TWO_PACED, WEATHER_HUMID,
+    [
+      line(1, 5, 3, 'Nissanka drives Joseph through cover — the Oval is quiet and the rate is healthy.'),
+      line(1, 14, 2, 'Motie bowls Mendis behind his legs and the middle order wobbles.'),
+      line(1, 19, 4, '154 for 7. Honest, but this deck has bigger scores in it under lights.'),
+      line(2, 7, 1, 'Pooran arrives, takes guard on leg stump, and the ground lifts.'),
+      line(2, 15, 3, 'Six, six, four — Pooran is playing a different game altogether.'),
+      line(2, 19, 1, 'Pooran sails past the target with five balls to spare. Bridgetown belongs to him tonight.'),
+    ],
+    [
+      duel(N.pooran, N.hasaranga, 11, 19, 1, 2, 0), duel(N.hope, N.shanaka, 8, 7, 1, 0, 1),
+      duel(N.nissanka, N.joseph, 10, 9, 1, 0, 1),
+    ],
+  );
 }
 
 // ---------------------------------------------------------------- the three chapters of the demo arena
@@ -516,7 +609,8 @@ function historicEnglandSouthAfrica(): FullRecord {
 
 /** Every match the built-in books know, newest first. */
 export function builtinRecords(): FullRecord[] {
-  return [historicIndiaAustralia(), historicNewZealandPakistan(), historicEnglandSouthAfrica(), chapterThree(), chapterTwo(), chapterOne()];
+  return [historicIndiaAustralia(), historicNewZealandPakistan(), historicEnglandSouthAfrica(), historicAustraliaSouthAfrica(),
+    historicWestIndiesSriLanka(), chapterThree(), chapterTwo(), chapterOne()];
 }
 
 // ---------------------------------------------------------------- reading the records, from the server or the books
@@ -770,7 +864,7 @@ export function recordLineOf(summary: RecordSummaryLine): ResultLine | null {
     return null;
   }
   return {
-    id: summary.id,
+    id: summary.id || (summary as { recordId?: string }).recordId || `${first.name}|${summary.result}`,
     title: `${first.name} vs ${second.name}`,
     result: summary.result,
     format: summary.format,
@@ -787,28 +881,35 @@ export function recordLineOf(summary: RecordSummaryLine): ResultLine | null {
 }
 
 /** The fullest books first — every match with a complete record — then whatever else the scoreboard remembers. */
+/**
+ * The record book on show: the varied written-up results first, then whatever the arena itself has played. A
+ * summary that retells a result already in the book — even under a different title style — is listed only once.
+ */
 export function mergeRecordLines(base: ResultLine[], summaries: RecordSummaryLine[]): ResultLine[] {
   const merged: ResultLine[] = [];
   const seen = new Set<string>();
-  const covered = new Set(base.map((line) => `${line.title}|${line.result}`));
+  const coveredTitles = new Set<string>();
+  const coveredResults = new Set<string>();
+  for (const line of base) {
+    if (!seen.has(line.id)) {
+      seen.add(line.id);
+      coveredTitles.add(`${line.title}|${line.result}`);
+      coveredResults.add(line.result);
+      merged.push(line);
+    }
+  }
   for (const summary of summaries) {
     const line = recordLineOf(summary);
     if (!line || seen.has(line.id) || base.some((each) => each.id === line.id)) {
       continue;
     }
-    if (covered.has(`${line.title}|${line.result}`)) {
+    if (coveredTitles.has(`${line.title}|${line.result}`) || coveredResults.has(line.result)) {
       continue;
     }
     seen.add(line.id);
     merged.push(line);
   }
-  for (const line of base) {
-    if (!seen.has(line.id)) {
-      seen.add(line.id);
-      merged.push(line);
-    }
-  }
-  return merged.slice(0, 8);
+  return merged.slice(0, 12);
 }
 
 /** Asks the record — the server's assistant when it answers, the record in hand when it does not. */
