@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { FixturePopup } from '../features/matches/FixturePopup';
 import { RecordPopup } from '../features/matches/RecordPopup';
 import { HeroBroadcast } from '../features/home/HeroBroadcast';
+import { UpcomingAds } from '../features/home/UpcomingAds';
 import { HomeFooter } from '../features/home/HomeFooter';
 import {
   AskAiTile, FanChatTile, FixtureRows, LeaderboardTile, LiveMatchTile, PredictOverTile, ResultRows, ResultsTile,
@@ -78,6 +79,7 @@ export function HomePage() {
       <main className="flex-1 max-sm:pb-16">
         <div className="mx-auto max-w-[88rem] px-4 pt-5 pb-4 md:px-6">
           <HeroBroadcast feed={home} featured={featured} detail={detail} />
+          <UpcomingAds fixtures={fixtures} now={now} onPick={setOpenFixture} />
           <StatStrip stats={home?.stats ?? []} live={featured?.status === 'LIVE'} />
         </div>
 

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LivePulse } from './components/LivePulse';
 import { ReminderWatcher } from './components/ReminderWatcher';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
@@ -29,6 +30,7 @@ export function App() {
       <QueryClientProvider client={queries}>
         <ToastProvider>
           <ReminderWatcher />
+          <LivePulse />
           <AuthProvider>
             <BrowserRouter>
               <Routes>

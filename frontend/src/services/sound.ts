@@ -1,12 +1,17 @@
 /**
- * Match sounds, synthesised with the Web Audio API so the app ships no audio files. Big moments get a crowd, not a
- * party horn: boundaries and reviews raise a roar of voices, and a wicket sounds the way the stands take it — the
- * cheer dies when the fan's own side loses a batter, and the other team's supporters leap up when it is their wicket.
- * Browsers only let audio begin after the fan has touched the page, so the context wakes on the first gesture and
- * then stays ready.
+ * Match sounds. Big moments are real crowd audio — a recorded-sounding stadium roar, a bright boundary cheer and
+ * the sinking "awww" of a stand losing its wicket — played loud enough to feel like something big is happening.
+ * The small interface ticks are still synthesised, and when audio files cannot be fetched the old synthesised
+ * crowd stands in, so there is never silence where there should be noise. A wicket sounds the way the stands take
+ * it: the cheer dies when the fan's own side loses a batter, and the other team's supporters leap up when it is
+ * their wicket. Browsers only let audio begin after the fan has touched the page, so the context wakes on the
+ * first gesture and then stays ready.
  */
 
 import type { Mood } from './fanMood';
+import roarUrl from '../assets/sounds/crowd-roar.wav';
+import cheerUrl from '../assets/sounds/crowd-cheer.wav';
+import ohhUrl from '../assets/sounds/crowd-ohh.wav';
 
 const KEY = 'krikbuzz.sound';
 
@@ -32,8 +37,9 @@ function wake(): AudioContext | null {
       }
       context = new AudioCtor();
       master = context.createGain();
-      master.gain.value = 0.45;
+      master.gain.value = 0.6;
       master.connect(context.destination);
+      void loadSamples(context);
     }
     if (context.state === 'suspended') {
       void context.resume();
@@ -94,34 +100,50 @@ function play(name: SoundName, mood: Mood = 'neutral'): void {
   }
   const now = ctx.currentTime;
   switch (name) {
-    // The boundary scene: the bat meets the ball, and the crowd rises as it lands.
+    // The boundary scene: the bat meets the ball, and the whole ground comes up as it lands.
     case 'six':
       crack(ctx, now + 0.4);
-      crowd(ctx, now + 1.3, 1, 1.6, 1.1);
+      if (!sample(ctx, 'roar', now + 0.75, 1)) {
+        crowd(ctx, now + 1.3, 1, 1.6, 1.1);
+      }
       break;
     case 'four':
       crack(ctx, now + 0.4);
-      crowd(ctx, now + 1.05, 0.62, 1.2, 1);
+      if (!sample(ctx, 'cheer', now + 0.85, 0.92)) {
+        crowd(ctx, now + 1.05, 0.62, 1.2, 1);
+      }
       break;
     case 'out':
       thud(ctx, now);
       if (mood === 'bad') {
         // The fan's own batter is gone: the cheer dies in the throat.
-        groan(ctx, now + 0.12);
+        if (!sample(ctx, 'ohh', now + 0.1, 0.95)) {
+          groan(ctx, now + 0.12);
+        }
       } else if (mood === 'good') {
-        // The other side's wicket: their supporters leap.
-        crowd(ctx, now + 0.1, 1, 1.9, 1.08);
+        // The other side's wicket: their supporters leap, and the noise is enormous.
+        if (!sample(ctx, 'roar', now + 0.08, 1)) {
+          crowd(ctx, now + 0.1, 1, 1.9, 1.08);
+        }
       } else {
         // Nobody picked a side: one stand groans while the other roars.
-        groan(ctx, now + 0.12);
-        crowd(ctx, now + 0.34, 0.75, 1.7, 1.02);
+        if (!sample(ctx, 'ohh', now + 0.1, 0.7)) {
+          groan(ctx, now + 0.12);
+        }
+        if (!sample(ctx, 'roar', now + 0.3, 0.8)) {
+          crowd(ctx, now + 0.34, 0.75, 1.7, 1.02);
+        }
       }
       break;
     case 'review-won':
-      crowd(ctx, now, 0.92, 1.75, 1.14);
+      if (!sample(ctx, 'roar', now, 0.96)) {
+        crowd(ctx, now, 0.92, 1.75, 1.14);
+      }
       break;
     case 'review-lost':
-      crowd(ctx, now, 0.8, 1.55, 0.86);
+      if (!sample(ctx, 'cheer', now, 0.55)) {
+        crowd(ctx, now, 0.8, 1.55, 0.86);
+      }
       break;
     case 'send':
       sweep(ctx, now, 620, 880, 0.09, 'sine', 0.2);
@@ -130,6 +152,41 @@ function play(name: SoundName, mood: Mood = 'neutral'): void {
       sweep(ctx, now, 520, 760, 0.06, 'sine', 0.14);
       break;
   }
+}
+
+type SampleName = 'roar' | 'cheer' | 'ohh';
+
+const SAMPLE_URLS: Record<SampleName, string> = { roar: roarUrl, cheer: cheerUrl, ohh: ohhUrl };
+const sampleBuffers: Partial<Record<SampleName, AudioBuffer>> = {};
+
+/** Fetches and decodes the crowd recordings once, the moment audio is allowed. */
+async function loadSamples(ctx: AudioContext): Promise<void> {
+  await Promise.all(
+    (Object.keys(SAMPLE_URLS) as SampleName[]).map(async (name) => {
+      try {
+        const response = await fetch(SAMPLE_URLS[name]);
+        const data = await response.arrayBuffer();
+        sampleBuffers[name] = await ctx.decodeAudioData(data);
+      } catch {
+        // The synthesised crowd stands in for whatever could not be loaded.
+      }
+    }),
+  );
+}
+
+/** Plays one crowd recording, loud. Returns false when it is not there yet, so the synth can fill in. */
+function sample(ctx: AudioContext, name: SampleName, now: number, volume: number): boolean {
+  const buffer = sampleBuffers[name];
+  if (!buffer || !master) {
+    return false;
+  }
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(volume, now);
+  source.connect(gain).connect(master);
+  source.start(now);
+  return true;
 }
 
 /** The willow: a bright click with a touch of noise. */
