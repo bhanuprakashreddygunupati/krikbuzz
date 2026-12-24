@@ -29,8 +29,10 @@ fallback text for every AI feature.
   partnerships, per-over summaries). The model only rephrases facts the code looked up; a fact check rejects any
   number, name or milestone that is not in them, and built-in text takes over whenever the model is off, slow or over
   budget.
-- **A demo match that never stops** — India v Australia, a ball every couple of seconds. When one game ends the next
-  begins under the same match id (`demo`), and the leaderboard carries over.
+- **A demo match that never stops** — India v Australia, a ball every couple of seconds while play is on. The match
+  pauses between innings (about 14 seconds with no ball: a 12-second break, then the first ball of the new innings) and
+  between games (about 23 seconds: a 15-second match break, then an 8-second opening delay). This pacing is intentional: the spec allows pauses between
+  innings and games. The next game begins under the same match id (`demo`), and the leaderboard carries over.
 - **Reconnect without loss or duplication** — on every (re)connect the client fetches the balls it missed over REST,
   merges them with the balls held back from the socket, and applies them strictly in `seq` order. A gap in the live
   feed starts the same procedure.
@@ -170,7 +172,7 @@ Every setting has a working default; override with environment variables.
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@krikbuzz.live` / unset | the match admin account |
 | `GEMINI_API_KEY` | unset | without it, built-in rules cover every AI feature |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | the model used |
-| `SIMULATOR_ENABLED` / `BALL_INTERVAL` | `true` / `2s` | the demo match |
+| `SIMULATOR_ENABLED` / `BALL_INTERVAL` | `true` / `2s` | the demo match; the innings break (12s), match break (15s) and opening delay (8s) are set in `KrikbuzzProperties.Simulator` |
 | `REDIS_ENABLED` | `true` | set `false` for a single server without Redis |
 | `ALLOWED_ORIGINS` | `*` | CORS origins for the API |
 | `FRAME_ANCESTORS` | `'self'` | who may frame the site |
