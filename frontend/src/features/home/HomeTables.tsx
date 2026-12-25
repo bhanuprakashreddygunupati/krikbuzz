@@ -202,12 +202,7 @@ export function SeriesTable({
       {corner === 'ipl' ? (
         <IplComingSoon />
       ) : (
-        <div
-          role="region"
-          aria-label={`${cornerName} series and matches`}
-          tabIndex={0}
-          className="max-h-[28rem] overflow-auto rounded-2xl"
-        >
+        <ScrollRegion label={`${cornerName} series and matches`} overflow="overflow-auto" className="max-h-[28rem] rounded-2xl">
           <table aria-label={`${cornerName} series and matches`} className="w-full min-w-[38rem] border-separate border-spacing-0">
             <thead className="sticky top-0 bg-panel">
               <tr>
@@ -241,7 +236,7 @@ export function SeriesTable({
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       )}
     </section>
   );

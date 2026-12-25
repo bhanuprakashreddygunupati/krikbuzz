@@ -62,7 +62,7 @@ function clientPaths() {
 }
 
 /** Turns a path into segments, with every variable (Spring {x}, template ${x}) reduced to '*'. */
-const segments = (path) => path.replace(/\$\{[^}]*\}/g, '{}').replace(/\{[^}]*\}/g, '*').split('/').filter(Boolean);
+const segments = (path) => path.split('/').filter(Boolean).map((part) => (part.startsWith('{') || part.startsWith('${') ? '*' : part));
 
 function matches(clientPath, serverPath) {
   const a = segments(clientPath);
@@ -74,7 +74,7 @@ const served = backendPaths();
 const used = clientPaths();
 let failures = 0;
 console.log(`Backend serves ${served.length} /api mappings; web client uses ${used.size} /api paths.\n`);
-for (const [path, file] of [...used.entries()].sort()) {
+for (const [path, file] of [...used.entries()].sort(([a], [b]) => a.localeCompare(b))) {
   const ok = served.some((server) => matches(path, server));
   if (!ok) failures++;
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${path}   (${file})`);
