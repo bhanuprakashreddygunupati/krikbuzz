@@ -127,13 +127,13 @@ export function MatchesPage() {
         </section>
 
         {/* --- Player ratings: every format, re-ranked as matches end -------------------- */}
-        <section aria-label="Player ratings" className="mb-8">
+        <div className="mb-8">
           {CORNER_RATING[corner] ? (
             <RatingsTable key={corner} matchId="demo" initialFormat={CORNER_RATING[corner]} pinned />
           ) : (
             <p className="tile p-5 text-soft">IPL player ratings start the day the league lands.</p>
           )}
-        </section>
+        </div>
 
         {/* --- Past: every match record, one tap away ------------------------------------ */}
         <section aria-labelledby="past-heading">

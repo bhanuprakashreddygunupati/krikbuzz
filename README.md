@@ -181,15 +181,21 @@ Every setting has a working default; override with environment variables.
 ## Testing
 
 ```bash
-# backend: 220+ tests — cricket rules, realtime delivery, predictions, chat, access, AI,
-# and several backend instances at once (add TEST_REDIS_URL to include the Redis fan-out tests)
+# backend: 119 test methods and 14 parameterized ones — cricket rules, realtime delivery, predictions, chat,
+# access, AI, and several backend instances at once (add TEST_REDIS_URL to include the Redis fan-out tests)
 cd backend && mvn test
 
-# frontend: state engine, sync/reconnect races
+# frontend: state engine, sync/reconnect races, accessibility-named regions, component checks
 cd frontend && npm test
 
 # end-to-end, against a running server
 cd frontend && npm run e2e        # E2E_BASE_URL to point elsewhere
+
+# every /api path the web client calls is served by the backend (no server needed)
+node tools/contract-check.mjs
+
+# live fan-out: many fans on the live site, every ball within 1 s, and a reconnect replay (Node 22+)
+node tools/live-check.mjs https://your-site.example --match demo --clients 50 --seconds 60
 ```
 
 ## Scaling to 100,000 fans

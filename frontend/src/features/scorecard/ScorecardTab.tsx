@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { Choice } from '../../components/Choice';
 import { Panel } from '../../components/Panel';
+import { ScrollRegion } from '../../components/ScrollRegion';
 import { useMatch } from '../../context/MatchContext';
 import { ordinal, rate } from '../../services/format';
 import { currentInnings, teamOf } from '../../services/matchState';
@@ -45,7 +46,7 @@ function Batting({ match, innings, title }: { match: Match; innings: Innings; ti
   const waiting = teamOf(match, innings.battingTeamId).players.filter((player) => !batted.has(player.id));
   return (
     <Panel title={title}>
-      <div className="strip overflow-x-auto">
+      <ScrollRegion label={`${title} table`} className="strip">
         <table className="stats">
           <thead>
             <tr>
@@ -73,7 +74,7 @@ function Batting({ match, innings, title }: { match: Match; innings: Innings; ti
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       <dl className="grid gap-y-1 border-t border-line px-4 py-3 tabular-nums">
         <Total name="Extras" note={describeExtras(innings.extras)}>{innings.extras.total}</Total>
         <Total name="Total" note={`${innings.overs} overs, ${rate(innings.runRate)} an over`}>
@@ -115,7 +116,7 @@ function describeExtras({ wides, noBalls, byes, legByes }: Extras): string {
 function Bowling({ innings, title }: { innings: Innings; title: string }) {
   return (
     <Panel title={title}>
-      <div className="strip overflow-x-auto">
+      <ScrollRegion label={`${title} table`} className="strip">
         <table className="stats">
           <thead>
             <tr>
@@ -140,7 +141,7 @@ function Bowling({ innings, title }: { innings: Innings; title: string }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
       {innings.bowling.length === 0 && <p className="border-t border-line px-4 py-3 text-soft">Nobody has bowled yet.</p>}
     </Panel>
   );

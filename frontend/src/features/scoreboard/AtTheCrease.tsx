@@ -1,4 +1,5 @@
 import { Panel } from '../../components/Panel';
+import { ScrollRegion } from '../../components/ScrollRegion';
 import { useMatch } from '../../context/MatchContext';
 import { count, rate } from '../../services/format';
 import { currentInnings } from '../../services/matchState';
@@ -14,7 +15,7 @@ export function AtTheCrease({ className = '', secondary = false }: { className?:
 
   return (
     <Panel title="At the crease" secondary={secondary} className={className}>
-      <div className="strip overflow-x-auto">
+      <ScrollRegion label="At the crease table" className="strip">
         <table className="stats">
           <thead>
             <tr>
@@ -74,7 +75,7 @@ export function AtTheCrease({ className = '', secondary = false }: { className?:
             </>
           )}
         </table>
-      </div>
+      </ScrollRegion>
       <p className="border-t border-line px-4 py-2.5 text-soft tabular-nums">
         {partnership?.unbroken ? `Partnership ${partnership.runs} (${partnership.balls})` : `${count(innings.wickets, 'wicket')} down`}
         {lastWicket && (

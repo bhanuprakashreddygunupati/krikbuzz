@@ -58,6 +58,7 @@ export function RecordPage() {
     <div className="flex page-min flex-col">
       <TopBar />
       <main className="mx-auto w-full max-w-[88rem] flex-1 px-4 pt-6 pb-14 md:px-6">
+        <h1 className="sr-only">Match record</h1>
         <Link to="/matches" className="view-all mb-4 w-fit" aria-label="Back to all matches">
           <ArrowLeft size={14} aria-hidden /> All matches
         </Link>
