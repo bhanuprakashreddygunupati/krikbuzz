@@ -45,7 +45,7 @@ function Batting({ match, innings, title }: { match: Match; innings: Innings; ti
   const waiting = teamOf(match, innings.battingTeamId).players.filter((player) => !batted.has(player.id));
   return (
     <Panel title={title}>
-      <div className="strip overflow-x-auto">
+      <div role="region" aria-label={`${title} table`} tabIndex={0} className="strip overflow-x-auto">
         <table className="stats">
           <thead>
             <tr>
@@ -115,7 +115,7 @@ function describeExtras({ wides, noBalls, byes, legByes }: Extras): string {
 function Bowling({ innings, title }: { innings: Innings; title: string }) {
   return (
     <Panel title={title}>
-      <div className="strip overflow-x-auto">
+      <div role="region" aria-label={`${title} table`} tabIndex={0} className="strip overflow-x-auto">
         <table className="stats">
           <thead>
             <tr>

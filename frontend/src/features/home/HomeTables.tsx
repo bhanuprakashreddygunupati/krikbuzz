@@ -1,6 +1,7 @@
 import { CalendarDays, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { TeamBadge } from '../../components/Brand';
+import { ScrollRegion } from '../../components/ScrollRegion';
 import { useRecordBook } from '../../hooks/useRecordBook';
 import { type Corner, CORNERS, IplComingSoon } from '../matches/SeriesSchedules';
 import { type Fixture, fixtureDate, seriesSchedules } from '../../services/fixtures';
@@ -49,6 +50,7 @@ export function RatingsTable({
             Player ratings
           </h2>
           <p className="text-[12.5px] font-medium text-soft">Re-ranked the moment a {format} match is over</p>
+          <p className="text-[11.5px] font-medium text-soft">Starting points are placeholders, not real career figures.</p>
         </div>
         {!pinned && (
           <div role="group" aria-label="Rating format" className="flex w-full flex-wrap gap-2 sm:w-auto">
@@ -70,7 +72,7 @@ export function RatingsTable({
         )}
       </header>
 
-      <div className="overflow-x-auto">
+      <ScrollRegion label={`${format} player ratings`}>
         <table aria-label={`${format} player ratings`} className="w-full min-w-[36rem] border-separate border-spacing-0">
           <thead>
             <tr>
@@ -91,7 +93,7 @@ export function RatingsTable({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollRegion>
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 text-[12.5px] font-medium text-soft">
         <span>
@@ -200,7 +202,12 @@ export function SeriesTable({
       {corner === 'ipl' ? (
         <IplComingSoon />
       ) : (
-        <div className="max-h-[28rem] overflow-auto rounded-2xl">
+        <div
+          role="region"
+          aria-label={`${cornerName} series and matches`}
+          tabIndex={0}
+          className="max-h-[28rem] overflow-auto rounded-2xl"
+        >
           <table aria-label={`${cornerName} series and matches`} className="w-full min-w-[38rem] border-separate border-spacing-0">
             <thead className="sticky top-0 bg-panel">
               <tr>
