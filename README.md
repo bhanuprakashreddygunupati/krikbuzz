@@ -160,6 +160,21 @@ cd ../backend && SITE_LOCATION=file:$(pwd)/../frontend/dist/ mvn spring-boot:run
 
 Then http://localhost:8080 serves the whole product.
 
+### Database
+
+The app creates its own indexes and expiry rules when it starts. Two scripts in `deploy/mongo/` cover what it does not:
+
+```bash
+mongosh "$MONGODB_URI" deploy/mongo/indexes.js   # once after the first deploy; safe to run again
+mongosh "$MONGODB_URI" deploy/mongo/report.js    # storage and document counts, after a day or two of play
+```
+
+`indexes.js` adds the indexes for the summary, push-alert, record-book and verification queries, and expires verification codes. It prints a line per index and exits with an error if one cannot be created.
+
+**No sample data is loaded.** The app builds its own data: the demo match starts on boot, the simulator bowls every ball, and the seeded past match (India v Australia) is written once if the record book is empty. Hand-written balls would clash with the sequence numbers the simulator relies on, and fake user accounts should not exist on a public database.
+
+**Storage.** Balls, commentary and chat expire after 7 days (`KRIKBUZZ_RETENTION_HISTORY` changes the window). Balls arrive about every 2 seconds, so a full week is roughly 300,000 ball documents, each carrying a scorecard snapshot. Finished games are kept indefinitely. Run `report.js` to see the real sizes before choosing a hosting tier; the free Atlas tier has about 512 MB.
+
 ### Settings
 
 Every setting has a working default; override with environment variables.
