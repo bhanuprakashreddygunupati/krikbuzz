@@ -181,8 +181,9 @@ Every setting has a working default; override with environment variables.
 ## Testing
 
 ```bash
-# backend: 119 test methods and 14 parameterized ones — cricket rules, realtime delivery, predictions, chat,
-# access, AI, and several backend instances at once (add TEST_REDIS_URL to include the Redis fan-out tests)
+# backend: 270 tests in the last full run (0 failures, 3 skipped) — cricket rules, realtime delivery,
+# predictions, chat, access, AI, and several backend instances at once. The 3 skipped are the Redis fan-out
+# tests; add TEST_REDIS_URL to run them.
 cd backend && mvn test
 
 # frontend: state engine, sync/reconnect races, accessibility-named regions, component checks
@@ -196,6 +197,9 @@ node tools/contract-check.mjs
 
 # live fan-out: many fans on the live site, every ball within 1 s, and a reconnect replay (Node 22+)
 node tools/live-check.mjs https://your-site.example --match demo --clients 50 --seconds 60
+
+# HTTP load: fails on any non-2xx response or a p99 over the limit. Use API paths, not the site root.
+node tools/http-load.mjs http://localhost:8080 --paths /api/home,/api/matches/demo --connections 50 --seconds 60
 ```
 
 ## Scaling to 100,000 fans
