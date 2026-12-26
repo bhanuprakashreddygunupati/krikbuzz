@@ -15,9 +15,13 @@ const HEARTBEAT_MS = 10_000;
 
 /** Follows a match over STOMP and reconnects by itself. Returns a function that closes the connection for good. */
 export function openLiveSocket(matchId: string, handlers: SocketHandlers): () => void {
-  const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+  const apiUrl = import.meta.env.VITE_API_URL?.trim();
+  const wsBase = apiUrl
+    ? `${apiUrl.replace(/^http/, 'ws').replace(/\/$/, '')}/ws`
+    : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`;
+
   const client = new Client({
-    brokerURL: `${scheme}://${window.location.host}/ws?matchId=${encodeURIComponent(matchId)}`,
+    brokerURL: `${wsBase}?matchId=${encodeURIComponent(matchId)}`,
     // The delay doubles after every failure. It starts at a random value, so that after a server restart the clients
     // do not all come back in the same instant.
     reconnectDelay: 500 + Math.random() * 1000,
