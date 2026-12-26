@@ -39,13 +39,13 @@ class GeminiLlm implements Llm {
     private static final int ERRORS_BEFORE_PAUSE = 3;
     private static final Duration PAUSE_AFTER_ERRORS = Duration.ofSeconds(30);
     private static final Duration PAUSE_WHEN_REJECTED = Duration.ofMinutes(5);
-    private static final int MAX_OUTPUT_TOKENS = 512;
+    private static final int MAX_OUTPUT_TOKENS = 2048;
     private static final Set<String> SAFETY_STOPS = Set.of("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST");
 
     private final KrikbuzzProperties.Ai settings;
     private final ObjectMapper json;
     private final Clock clock;
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final Deque<Instant> recentCalls = new ArrayDeque<>();
     private int consecutiveErrors;
     private Instant pausedUntil = Instant.MIN;
@@ -77,7 +77,9 @@ class GeminiLlm implements Llm {
             call = http.sendAsync(request(prompt), BodyHandlers.ofString());
             return read(call.get(prompt.timeout().toMillis(), TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {
-            call.cancel(true);
+            if (call != null) {
+                call.cancel(true);
+            }
             return failed("no reply within " + prompt.timeout().toMillis() + " ms", PAUSE_AFTER_ERRORS);
         } catch (ExecutionException e) {
             return failed(String.valueOf(e.getCause()), PAUSE_AFTER_ERRORS);
