@@ -10,13 +10,15 @@ server:
 spring:
   application:
     name: krikbuzz-live
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/krikbuzz?serverSelectionTimeoutMS=3000}
     redis:
       url: ${REDIS_URL:redis://localhost:6379}
-      timeout: 500ms
-      connect-timeout: 500ms
+      timeout: 2000ms
+      connect-timeout: 2000ms
       repositories:
         enabled: false
   jackson:
@@ -28,17 +30,17 @@ spring:
 krikbuzz:
   simulator:
     enabled: ${SIMULATOR_ENABLED:true}
-    interval: ${BALL_INTERVAL:2s}
+    interval: ${BALL_INTERVAL:15s}
   realtime:
     redis: ${REDIS_ENABLED:true}
     allowed-origins: ${ALLOWED_ORIGINS:*}
   security:
     jwt-secret: ${JWT_SECRET:}
-    admin-email: ${ADMIN_EMAIL:admin@krikbuzz.live}
+    admin-email: ${ADMIN_EMAIL:}
     admin-password: ${ADMIN_PASSWORD:}
     frame-ancestors: ${FRAME_ANCESTORS:'self'}
   ai:
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
     base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
-    requests-per-minute: ${GEMINI_REQUESTS_PER_MINUTE:15}
+    requests-per-minute: ${GEMINI_REQUESTS_PER_MINUTE:4}

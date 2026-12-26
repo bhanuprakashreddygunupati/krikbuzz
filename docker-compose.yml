@@ -1,19 +1,6 @@
 # The two backing services of Krikbuzz Live. Start them with `docker compose up -d`, then run the backend and the
 # frontend as described in the README.
 services:
-  mongodb:
-    image: mongo:7
-    container_name: krikbuzz-mongodb
-    ports:
-      - '27017:27017'
-    volumes:
-      - krikbuzz-mongo:/data/db
-    healthcheck:
-      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   redis:
     image: redis:7-alpine
     container_name: krikbuzz-redis
