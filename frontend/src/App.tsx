@@ -1,4 +1,5 @@
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from '@vercel/analytics/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -44,6 +45,7 @@ export function App() {
             </BrowserRouter>
           </AuthProvider>
           <SpeedInsights />
+          <Analytics />
         </ToastProvider>
       </QueryClientProvider>
     </ErrorBoundary>
