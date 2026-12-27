@@ -1,12 +1,8 @@
-import { inject } from '@vercel/analytics';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { unlockSounds } from './services/sound';
 import './styles/index.css';
-
-// Initialize Vercel Web Analytics
-inject();
 
 // Browsers only allow audio after the first gesture; arm the match sounds while we wait for one.
 unlockSounds();
