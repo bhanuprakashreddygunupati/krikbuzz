@@ -4,7 +4,7 @@
 //   mongosh "$MONGODB_URI" deploy/mongo/report.js
 
 const MB = 1024 * 1024;
-const BALL_EVERY_SECONDS = 2; // BALL_INTERVAL default
+const BALL_EVERY_SECONDS = 15; // BALL_INTERVAL in application.yml; change to match your server (2 for the code default)
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const HISTORY_DAYS = 7; // krikbuzz.retention.history default
 
