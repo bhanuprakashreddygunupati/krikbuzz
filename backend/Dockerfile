@@ -14,8 +14,12 @@ RUN mvn clean package -DskipTests -B
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 
-# Copy the built Spring Boot JAR
-COPY --from=build /app/target/*.jar app.jar
+# Run as a dedicated unprivileged user, so a compromised process cannot act as root inside the container
+RUN groupadd --system krikbuzz && useradd --system --gid krikbuzz --no-create-home krikbuzz
+
+# Copy the built Spring Boot JAR, owned by that user but not writable by it
+COPY --from=build --chown=root:krikbuzz /app/target/*.jar app.jar
+USER krikbuzz
 
 # Render/Koyeb injects PORT automatically (defaults to 8080 in application.yml)
 EXPOSE 8080
