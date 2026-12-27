@@ -160,6 +160,8 @@ cd ../backend && SITE_LOCATION=file:$(pwd)/../frontend/dist/ mvn spring-boot:run
 
 Then http://localhost:8080 serves the whole product.
 
+Copy `.env.example` to `.env` to change any setting. The architecture, data model and trade-offs are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ### Settings
 
 Every setting has a working default; override with environment variables.
@@ -169,14 +171,29 @@ Every setting has a working default; override with environment variables.
 | `MONGODB_URI` | `mongodb://localhost:27017/krikbuzz` | the database |
 | `REDIS_URL` | `redis://localhost:6379` | pub/sub, rate limiting, caching |
 | `JWT_SECRET` | *(required in production)* | signs the tokens |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@krikbuzz.live` / unset | the match admin account |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@krikbuzz.live` in code, blank in `application.yml` (set it) / unset | the match admin account; see Test logins |
 | `GEMINI_API_KEY` | unset | without it, built-in rules cover every AI feature |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | the model used |
-| `SIMULATOR_ENABLED` / `BALL_INTERVAL` | `true` / `2s` | the demo match; the innings break (12s), match break (15s) and opening delay (8s) are set in `KrikbuzzProperties.Simulator` |
+| `SIMULATOR_ENABLED` / `BALL_INTERVAL` | `true` / `15s` (`application.yml`; the code default is `2s`, so set it explicitly) | the demo match; the innings break (12s), match break (15s) and opening delay (8s) are set in `KrikbuzzProperties.Simulator` |
 | `REDIS_ENABLED` | `true` | set `false` for a single server without Redis |
 | `ALLOWED_ORIGINS` | `*` | CORS origins for the API |
 | `FRAME_ANCESTORS` | `'self'` | who may frame the site |
 | `SITE_LOCATION` | `classpath:/static/` | where the built website lives |
+
+## Database
+
+The app creates its own indexes and expiry rules when it starts. Two scripts in `deploy/mongo/` cover what it does not:
+
+```bash
+mongosh "$MONGODB_URI" deploy/mongo/indexes.js   # once after the first deploy; safe to run again
+mongosh "$MONGODB_URI" deploy/mongo/report.js    # storage and document counts, after a day or two of play
+```
+
+`indexes.js` adds the indexes for the summary, push-alert, record-book and verification queries, and expires verification codes. It prints a line per index and exits with an error if one cannot be created. It has not been run against a live MongoDB server in this repository; the scripts were checked with a stub database only.
+
+**No sample data is loaded.** The app builds its own data: the demo match starts on boot, the simulator bowls every ball, and a seeded past match is written once if the record book is empty.
+
+**Storage.** Balls, commentary and chat expire after 7 days (`KRIKBUZZ_RETENTION_HISTORY` changes the window). At the `15s` ball interval in `application.yml`, a full week is about 40,000 ball documents, each with a scorecard snapshot. At `BALL_INTERVAL=2s` it is about 300,000. Finished games are kept indefinitely. Run `report.js` to see the real sizes before choosing a hosting tier; the free Atlas tier has about 512 MB.
 
 ## Testing
 
@@ -226,6 +243,24 @@ capacity linearly, and if one Redis becomes the fan-out ceiling it is partitione
 - **Overs are zero-based in the API, one-based in the UI.** One convention each way beats two conversions in the code.
 - **REST is the replay path of record.** `/user/queue/replay` exists for STOMP clients, but the browser uses
   `GET /balls?since=` because it pages cleanly and survives a server change.
+
+## Test logins
+
+No passwords are stored in this repository.
+
+- **Fan account:** choose Sign up, enter a name, email, password and mobile number, then enter the two codes the sign-in dialog shows. Any email works, because no mail is sent (`KRIKBUZZ_SECURITY_DEMOVERIFICATION=true`, the default).
+- **Admin account:** sign in with `ADMIN_EMAIL` and the `ADMIN_PASSWORD` set on the server. Set both explicitly. `application.yml` currently leaves `ADMIN_EMAIL` blank by default, which would stop the admin account from being usable. If `ADMIN_PASSWORD` is blank, the server writes a random password to its log.
+- Share admin credentials privately, not in this file.
+
+## AI usage log
+
+The product uses Gemini for commentary, innings summaries, Ask the match, chat moderation and fact checking. Every one of those features has built-in text when Gemini is unavailable. The table below records AI use in building the project.
+
+| Date | Tool | Used for | How it was checked |
+| --- | --- | --- | --- |
+| 2026-12-22 | Arena Agent Mode (AI coding agent) | MongoDB index and storage scripts (`deploy/mongo/`), `ARCHITECTURE.md`, `.env.example`, these README sections | Scripts run against a stub database only; docs checked against the code by search |
+| 2026-12-22 | Arena Agent Mode | Accessibility fixes, `tools/live-check.mjs`, `tools/contract-check.mjs`, `tools/http-load.mjs`, test additions | Vitest, production build, accessibility scan, the author's `mvn test` |
+| *earlier sessions* | *add a row for each tool and session* | | |
 
 ## License
 
